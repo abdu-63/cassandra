@@ -56,9 +56,6 @@ Le script échoue si un exercice n'a pas exactement un type de réponse, si un Q
 ```text
 .
 ├── index.html              # application complète : HTML, CSS, JS et contenu
-├── java/                   # supports du cours Java (PDF, fiche de révision, flashcards)
-├── machine learning/       # supports du cours Machine Learning (PDF)
-├── ressources/             # références visuelles (captures Duolingo, boutons)
 ├── scripts/
 │   └── verify.mjs          # vérification statique du contenu
 ├── .agents/
@@ -74,7 +71,7 @@ Le script échoue si un exercice n'a pas exactement un type de réponse, si un Q
 └── .nojekyll
 ```
 
-`java/` et `machine learning/` rassemblent les supports qui serviront à écrire les leçons des deux cours annoncés dans le sélecteur. `ressources/` contient les références visuelles de l'interface. Aucun de ces dossiers n'est chargé par l'application.
+Les supports de cours (`java/`, `machine learning/`) et les références visuelles (`ressources/`) restent locaux : ils sont ignorés par Git et ne sont pas chargés par l'application.
 
 ## Modèle de contenu
 

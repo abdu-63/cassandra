@@ -25,9 +25,9 @@ Le public est francophone, principalement étudiant. Le ton est direct, encourag
 
 ```text
 index.html              application complète
-java/                   supports du cours Java
-machine learning/       supports du cours Machine Learning
-ressources/             références visuelles
+java/                   supports du cours Java (local, ignoré par Git)
+machine learning/       supports du cours Machine Learning (local, ignoré par Git)
+ressources/             références visuelles (local, ignoré par Git)
 scripts/verify.mjs      vérification statique (Node, zéro dépendance)
 AGENTS.md               ce fichier
 README.md               présentation humaine

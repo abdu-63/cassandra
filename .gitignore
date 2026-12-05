@@ -37,6 +37,11 @@ coverage/
 .env.*
 !.env.example
 
+# Supports de cours et références locales (hors dépôt)
+/java/
+/machine learning/
+/ressources/
+
 # Test and browser artifacts
 playwright-report/
 test-results/
