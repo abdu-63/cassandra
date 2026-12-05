@@ -2,6 +2,8 @@
 
 Poulpo est une application web pour réviser le TP3 Cassandra (EcoTrack), le cours 4 sur le modèle document et le TP4 MongoDB, dans une interface façon Duolingo. Elle s'organise en cours : NoSQL aujourd'hui, Java et Machine Learning à venir. Un sélecteur en haut de l'accueil permet de changer de cours.
 
+L'application est en ligne sur [poulpo.vercel.app](https://poulpo.vercel.app).
+
 Tout tient dans un seul fichier : `index.html`. Pas de build, pas de dépendance, pas de framework, pas de serveur obligatoire.
 
 ## Contenu
@@ -117,7 +119,7 @@ Le code de sauvegarde `PLP1.<base64url>.<somme>` contient les leçons validées,
 
 ## Déploiement
 
-Le site est entièrement statique. Il peut être servi depuis GitHub Pages, Netlify, Vercel ou n'importe quel hébergeur de fichiers. Le fichier `.nojekyll` évite le traitement Jekyll sur GitHub Pages.
+Le site est déployé sur Vercel : [poulpo.vercel.app](https://poulpo.vercel.app). Il est entièrement statique et peut aussi être servi depuis GitHub Pages, Netlify ou n'importe quel hébergeur de fichiers. Le fichier `.nojekyll` évite le traitement Jekyll sur GitHub Pages.
 
 Aucune variable d'environnement, aucun secret et aucune étape de build ne sont nécessaires.
 
