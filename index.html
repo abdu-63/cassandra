@@ -6,7 +6,7 @@
 <meta name="description" content="Entraîne-toi sur le TP3 Cassandra (EcoTrack), le cours Documents (MongoDB) et le TP4, façon Duolingo."><meta name="theme-color" content="#58cc02"><meta name="color-scheme" content="light dark"><meta property="og:type" content="website"><meta property="og:title" content="EcoTrack · NoSQL — entraînement Cassandra et MongoDB"><meta property="og:description" content="Entraîne-toi sur le TP3 Cassandra, le cours Documents et le TP4 MongoDB, façon Duolingo."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2358cc02'/%3E%3Cpath d='M9 11c0-2 3-3 7-3s7 1 7 3v10c0 2-3 3-7 3s-7-1-7-3zM9 16c0 2 3 3 7 3s7-1 7-3' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <title>EcoTrack · NoSQL — entraînement Cassandra et MongoDB</title>
 <style>
-:root{--bg:#fff;--fg:#2b3a42;--mut:#7b8a93;--bd:#e5e9ec;--g:#58cc02;--gd:#46a302;--r:#ff4b4b;--rd:#d93a3a;--b:#1cb0f6;--bd2:#1491c9;--o:#ff9600;--od:#d97e00;--gb:#e1f7cb;--rb:#ffe3e3;--card:#f4f7f8;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0rem);padding-bottom:env(safe-area-inset-bottom,0rem)}
+:root{--bg:#fff;--fg:#2b3a42;--mut:#7b8a93;--bd:#e5e9ec;--g:#58cc02;--gd:#46a302;--r:#ff4b4b;--rd:#d93a3a;--rd2:#a82c2c;--b:#1cb0f6;--bd2:#1491c9;--o:#ff9600;--od:#d97e00;--gb:#e1f7cb;--rb:#ffe3e3;--card:#f4f7f8;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0rem);padding-bottom:env(safe-area-inset-bottom,0rem)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--fg:#e8eef0;--mut:#8fa0a8;--bd:#2c3b43;--gb:#1d3a14;--rb:#40201f;--card:#1b282f}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -99,7 +99,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--card);padding:0.062
 .sec{margin:1.25rem 0 .5rem;color:var(--mut);font-size:.8125rem;font-weight:900;letter-spacing:.05rem;text-transform:uppercase}
 .card{border:.125rem solid var(--bd);border-radius:1rem;padding:1rem;margin-bottom:.75rem}
 .card .row{display:flex;flex-direction:column;gap:.125rem;margin-bottom:.75rem}.card .row small{color:var(--mut);font-weight:700;font-size:.8125rem;line-height:1.4}
-.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(3rem,1fr));gap:.5rem}
 .sz{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.375rem;padding:.75rem .25rem;border:.125rem solid var(--bd);border-bottom-width:.25rem;border-radius:.875rem;background:var(--bg)}
 .sz small{font-size:.6875rem;color:var(--mut);font-weight:800;text-align:center}
 .sz.on{border-color:var(--b);background:rgba(28,176,246,.12);color:var(--b)}.sz.on small{color:var(--b)}
@@ -112,6 +112,20 @@ code{font-family:var(--mono);font-size:.9em;background:var(--card);padding:0.062
 .lnk{background:none;border:0;color:var(--b);font-size:.8125rem;font-weight:900;padding:.375rem}
 .hero>div{min-width:0;flex:1}.hero{flex-wrap:wrap}.gp{min-width:0!important}body{overflow-x:hidden}
 .ver{display:inline-block;margin-top:.25rem;padding:.125rem .625rem;border-radius:.625rem;background:var(--card);font-weight:900}
+.foot .two{display:flex;gap:.625rem}
+.foot .two .btn{flex:1;min-width:0;width:auto}
+.foot .two .skipbtn{flex:0 0 32%;background:var(--rd);box-shadow:0 .25rem 0 var(--rd2)}
+.foot .two .skipbtn:active{box-shadow:0 .0625rem 0 var(--rd2)}
+.nv{position:absolute;z-index:2;top:-.625rem;right:-1.125rem;background:var(--rd);color:#fff;border-radius:.625rem;padding:.1875rem .4375rem;font-size:.625rem;font-weight:900;letter-spacing:.02rem;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.trk .up{color:var(--fg);font-weight:900}
+.mtag{display:inline-block;margin:.25rem 0;padding:.1875rem .5rem;border-radius:.5rem;background:var(--card);color:var(--fg);font-size:.6875rem;font-weight:900;letter-spacing:.04rem;text-transform:uppercase}
+.fmtbar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.75rem 1.25rem 0}
+.fmtbar>span{font-size:.75rem;font-weight:900;letter-spacing:.04rem;text-transform:uppercase;color:var(--fg)}
+.fmtseg{display:flex;gap:.375rem;margin-left:auto}
+.fmtseg button{min-height:2.75rem;padding:.5rem .75rem;border:.125rem solid var(--bd);border-bottom-width:.25rem;border-radius:.75rem;background:var(--bg);color:var(--fg);font-size:.8125rem;font-weight:900}
+.fmtseg button.on{border-color:var(--b);background:rgba(28,176,246,.12)}
+.act.on{border-color:var(--b);background:rgba(28,176,246,.08)}
+@media(max-width:24rem){.sizes{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -129,55 +143,77 @@ var L=[
 {n:"Keyspace",ic:"database",ex:[
 {q:"Quelle stratégie de réplication pour un keyspace de TP sur un seul nœud ?",o:["SimpleStrategy","NetworkTopologyStrategy","LocalStrategy","RandomStrategy"],a:0,e:"SimpleStrategy suffit pour un seul datacenter (ici replication_factor = 1)."},
 {q:"Étape 1 : crée le keyspace EcoTrack avec une réplication simple.",b:["CREATE","KEYSPACE","IF NOT EXISTS","EcoTrack","WITH REPLICATION","=","{","'class':","'SimpleStrategy',","'replication_factor':","1","}",";"],x:["TABLE","DATABASE"],e:"Un keyspace est l’équivalent d’une base de données : il porte la stratégie de réplication."},
-{q:"Écris la commande qui sélectionne le keyspace EcoTrack.",t:"USE EcoTrack;",e:"USE <keyspace>; évite de préfixer chaque table."}]},
+{q:"Écris la commande qui sélectionne le keyspace EcoTrack.",t:"USE EcoTrack;",e:"USE <keyspace>; évite de préfixer chaque table."},
+{q:"Un keyspace Cassandra, c’est…",o:["Une table système qui stocke les nœuds","Un fichier unique par table","Un espace de noms qui regroupe les tables et porte la réplication","Un index global sur toutes les tables"],a:2,e:"Le keyspace est le conteneur logique des tables ; il définit notamment la stratégie de réplication.",co:1,cv:2},
+{q:"Avec replication_factor = 1, combien de copies de chaque donnée existent ?",o:["Deux","Une seule","Trois","Une par nœud"],a:1,e:"RF = 1 signifie une seule copie. En production, on utilise au moins 3 pour survivre à la panne d’un nœud.",co:1,cv:2}]},
 {n:"Table mesures",ic:"table",ex:[
 {q:"La table mesures contient station_id, date_heure, pm25, ozone, co2, temperature, bruit, alertes, capteurs et meta. Toutes les mesures d’une même station doivent être regroupées sur le même nœud, puis triées par heure. Quelle colonne est la clé de partition ?",o:["station_id","date_heure","pm25","meta"],a:0,e:"station_id répartit les données sur les nœuds : toutes les mesures d’une station sont dans la même partition."},
 {q:"Dans la table mesures (partition key : station_id), à quoi sert la clustering key date_heure ?",o:["Ordonner les lignes à l’intérieur d’une partition","Répartir les données sur les nœuds","Chiffrer les données","Créer un index secondaire"],a:0,e:"La clustering key trie physiquement les lignes d’une partition (ordre temporel)."},
 {q:"Étape 2 : crée la table mesures avec station_id (TEXT), date_heure (TIMESTAMP), pm25, ozone, co2, temperature et bruit (DOUBLE), alertes (SET de TEXT), capteurs (LIST de TEXT) et meta (MAP TEXT → TEXT). Clé de partition : station_id ; clustering key : date_heure, avec l’ordre croissant déclaré explicitement (CLUSTERING ORDER BY).",b:["CREATE TABLE","IF NOT EXISTS","mesures","(","station_id TEXT,","date_heure TIMESTAMP,","pm25 DOUBLE,","ozone DOUBLE,","co2 DOUBLE,","temperature DOUBLE,","bruit DOUBLE,","alertes SET<TEXT>,","capteurs LIST<TEXT>,","meta MAP<TEXT, TEXT>,","PRIMARY KEY ((station_id), date_heure)",")","WITH CLUSTERING ORDER BY (date_heure ASC)",";"],x:["alertes LIST<TEXT>,","pm25 TEXT,","PRIMARY KEY (date_heure)","WITH CLUSTERING ORDER BY (date_heure DESC)"],e:"Les doubles parenthèses isolent la partition key ; le reste est le clustering. CLUSTERING ORDER BY déclare l’ordre des lignes dans la partition (ASC = chronologique)."},
-{q:"Quels types pour alertes (sans doublon) et capteurs (liste ordonnée) ?",o:["SET<TEXT> et LIST<TEXT>","LIST<TEXT> et SET<TEXT>","TEXT et TEXT","MAP<TEXT,TEXT> et SET<TEXT>"],a:0,e:"SET = sans doublon ni ordre ; LIST = ordonnée ; MAP = clé → valeur."}]},
+{q:"Quels types pour alertes (sans doublon) et capteurs (liste ordonnée) ?",o:["SET<TEXT> et LIST<TEXT>","LIST<TEXT> et SET<TEXT>","TEXT et TEXT","MAP<TEXT,TEXT> et SET<TEXT>"],a:0,e:"SET = sans doublon ni ordre ; LIST = ordonnée ; MAP = clé → valeur."},
+{q:"Dans la clé primaire ((station_id), date_heure), quel rôle joue date_heure ?",o:["Partition key : elle répartit les nœuds","Clustering key : elle ordonne les lignes dans la partition","Index secondaire","Clé étrangère"],a:1,e:"Les doubles parenthèses isolent la partition key ; date_heure trie les lignes à l’intérieur.",co:1,cv:2},
+{q:"Pourquoi les mesures d’une même station sont-elles regroupées dans la même partition ?",o:["Parce que station_id est la partition key","Parce que date_heure est unique","Parce que la table est petite","Parce que Cassandra réplique chaque ligne sur tous les nœuds"],a:0,e:"Toutes les lignes d’une même partition key sont stockées ensemble et répliquées ensemble.",co:1,cv:2}]},
 {n:"Stations & events",ic:"server",ex:[
 {q:"La table stations contient une seule ligne par station, identifiée par station_id. Pourquoi n’a-t-elle pas de clustering key ?",o:["Une ligne par station : la clé primaire suffit","Cassandra interdit le clustering","Les stations sont trop nombreuses","Parce qu’elle contient une MAP"],a:0,e:"Chaque station est identifiée uniquement par station_id."},
 {q:"Étape 2 : crée la table stations avec station_id (TEXT, clé primaire simple déclarée directement sur la colonne), ville (TEXT), latitude et longitude (DOUBLE), meta (MAP TEXT → TEXT). Pas de clustering.",b:["CREATE TABLE","IF NOT EXISTS","stations","(","station_id TEXT PRIMARY KEY,","ville TEXT,","latitude DOUBLE,","longitude DOUBLE,","meta MAP<TEXT, TEXT>",");"],x:["PRIMARY KEY ((station_id), ville)","meta SET<TEXT>"],e:"La clé primaire simple se déclare sur la colonne (station_id TEXT PRIMARY KEY) ; une MAP rend les informations extensibles."},
 {q:"La table events enregistre les événements techniques d’une station (station_id, horodatage, type_event, tags). Pourquoi la modéliser comme une « wide row » ?",o:["Une station peut avoir énormément d’événements dans la même partition","Pour économiser de la mémoire","Parce que tags est un SET","Pour éviter la réplication"],a:0,e:"Une partition large = beaucoup de lignes clusterisées par horodatage."},
 {q:"Étape 2 : crée la table events avec station_id (TEXT, partition key), horodatage (TIMESTAMP, clustering key, ordre croissant déclaré explicitement avec CLUSTERING ORDER BY), type_event (TEXT) et tags (SET de TEXT).",b:["CREATE TABLE","IF NOT EXISTS","events","(","station_id TEXT,","horodatage TIMESTAMP,","type_event TEXT,","tags SET<TEXT>,","PRIMARY KEY ((station_id), horodatage)",")","WITH CLUSTERING ORDER BY (horodatage ASC)",";"],x:["tags LIST<TEXT>,","type_event SET<TEXT>,","WITH CLUSTERING ORDER BY (horodatage DESC)"],e:"type_event est du texte, tags est un SET."},
-{q:"Étape 2 : écris uniquement la clause de clé primaire de events (partition key : station_id ; clustering key : horodatage).",t:["PRIMARY KEY ((station_id), horodatage)","PRIMARY KEY (station_id, horodatage)"],e:"Partition = station_id, clustering = horodatage."}]},
+{q:"Étape 2 : écris uniquement la clause de clé primaire de events (partition key : station_id ; clustering key : horodatage).",t:["PRIMARY KEY ((station_id), horodatage)","PRIMARY KEY (station_id, horodatage)"],e:"Partition = station_id, clustering = horodatage."},
+{q:"À quoi sert une partition large (wide row) comme events ?",o:["Stocker beaucoup de lignes ordonnées sous une même station","Créer une table plus petite","Éviter la réplication","Remplacer la clé primaire"],a:0,e:"events regroupe tous les événements d’une station dans une partition, triés par horodatage.",co:1,cv:2},
+{q:"Quel type Cassandra garantit l’unicité des éléments d’une collection sans conserver l’ordre ?",o:["LIST","MAP","SET","TEXT"],a:2,e:"SET élimine les doublons et n’a pas d’ordre ; LIST garde l’ordre et accepte les doublons ; MAP associe des clés à des valeurs.",co:1,cv:2}]},
 {n:"Insérer stations",ic:"pin",ex:[
 {q:"Étape 3 : insère dans stations la station ST001 : ville Lyon, latitude 45.75, longitude 4.85, meta {'operateur' : 'EcoCity', 'type' : 'Urbain'}.",b:is("ST001","Lyon",45.75,4.85,"{'operateur': 'EcoCity', 'type': 'Urbain'}"),x:["UPDATE","'Paris',"],e:"La MAP s’écrit avec des accolades clé:valeur."},
 {q:"Étape 3 : insère dans stations la station ST002 : ville Paris, latitude 48.85, longitude 2.35, meta {'operateur' : 'GreenAir', 'type' : 'Traffic'}.",b:is("ST002","Paris",48.85,2.35,"{'operateur': 'GreenAir', 'type': 'Traffic'}"),x:["{'operateur','GreenAir'}","'Lyon',"],e:"Même structure, valeurs différentes."},
-{q:"Étape 3 : insère dans stations la station ST003 : ville Marseille, latitude 43.30, longitude 5.37, meta {'operateur' : 'EcoCity', 'type' : 'Côtier'}.",b:is("ST003","Marseille","43.30",5.37,"{'operateur': 'EcoCity', 'type': 'Côtier'}"),x:["'Lyon',","{'operateur': 'GreenAir', 'type': 'Traffic'}"],e:"43.30 s’écrit tel quel (DOUBLE) et 'Côtier' garde son accent."}]},
+{q:"Étape 3 : insère dans stations la station ST003 : ville Marseille, latitude 43.30, longitude 5.37, meta {'operateur' : 'EcoCity', 'type' : 'Côtier'}.",b:is("ST003","Marseille","43.30",5.37,"{'operateur': 'EcoCity', 'type': 'Côtier'}"),x:["'Lyon',","{'operateur': 'GreenAir', 'type': 'Traffic'}"],e:"43.30 s’écrit tel quel (DOUBLE) et 'Côtier' garde son accent."},
+{q:"Dans un INSERT sans liste de colonnes, comment Cassandra associe-t-il les valeurs ?",o:["Par nom, grâce aux guillemets","Par position, dans l’ordre des colonnes de la table","Au hasard","Il refuse l’INSERT"],a:1,e:"VALUES doit suivre l’ordre des colonnes déclarées. Pour éviter toute ambiguïté, on peut lister les colonnes.",co:1,cv:2},
+{q:"Que se passe-t-il si tu insères une clé primaire déjà présente ?",o:["La nouvelle écriture remplace les colonnes concernées (upsert)","Cassandra lève une erreur de doublon","Les deux lignes sont conservées","La table est vidée"],a:0,e:"Cassandra ne vérifie pas l’existence : la clé identifie la ligne et la dernière écriture gagne colonne par colonne.",co:1,cv:2}]},
 {n:"Insérer mesures",ic:"download",ex:[
 {q:"Étape 3 : insère dans mesures, pour ST001, la mesure de 2025-02-10 10:00:00 : pm25 18, ozone 42, co2 510, temperature 12.4, bruit 58, alertes {'PM25_High'}, capteurs ['PM25', 'Ozone', 'CO2'], meta {'ville' : 'Lyon', 'zone' : 'Centre'}.",b:im(T1,"18, 42, 510, 12.4, 58","{'PM25_High'}","['PM25', 'Ozone', 'CO2']","{'ville': 'Lyon', 'zone': 'Centre'}"),x:["['PM25_High']","{'PM25', 'Ozone', 'CO2'}"],e:"SET entre accolades, LIST entre crochets."},
 {q:"Étape 3 : insère dans mesures, pour ST001, la mesure de 2025-02-10 10:10:00 : pm25 20, ozone 40, co2 520, temperature 12.0, bruit 60, aucune alerte (SET vide), capteurs ['PM25', 'Ozone'], meta {'ville' : 'Lyon'}.",b:im(T2,"20, 40, 520, 12.0, 60","{}","['PM25', 'Ozone']","{'ville': 'Lyon'}"),x:["null,","[],"],e:"Un SET vide s’écrit {}."},
 {q:"Comment écrire un SET vide d’alertes dans un INSERT ?",o:["{}","[]","NULL('SET')","EMPTY"],a:0,e:"Ensembles et maps : {} ; listes : []. Cassandra stocke ensuite un SET vide comme null."},
-{q:"Étape 3 : insère dans mesures, pour ST001, la mesure de 2025-02-10 10:20:00 : pm25 21, ozone 38, co2 530, temperature 11.5, bruit 62, alertes {'Noise_Alert'}, capteurs ['PM25', 'Bruit'], meta {'ville' : 'Lyon', 'zone' : 'Est'}.",b:im(T3,"21, 38, 530, 11.5, 62","{'Noise_Alert'}","['PM25', 'Bruit']","{'ville': 'Lyon', 'zone': 'Est'}"),x:["{'PM25_High'}","'2025-02-10 10:10:00',"],e:"Respecte l’ordre des colonnes de la table : pm25, ozone, co2, temperature, bruit."}]},
+{q:"Étape 3 : insère dans mesures, pour ST001, la mesure de 2025-02-10 10:20:00 : pm25 21, ozone 38, co2 530, temperature 11.5, bruit 62, alertes {'Noise_Alert'}, capteurs ['PM25', 'Bruit'], meta {'ville' : 'Lyon', 'zone' : 'Est'}.",b:im(T3,"21, 38, 530, 11.5, 62","{'Noise_Alert'}","['PM25', 'Bruit']","{'ville': 'Lyon', 'zone': 'Est'}"),x:["{'PM25_High'}","'2025-02-10 10:10:00',"],e:"Respecte l’ordre des colonnes de la table : pm25, ozone, co2, temperature, bruit."},
+{q:"Pourquoi un SET vide s’écrit-il {} et une LIST vide [] ?",o:["Parce que LIST est une MAP","Parce que SET et MAP utilisent des accolades, LIST des crochets","Parce que SET accepte des crochets","Parce que Cassandra interdit les vides"],a:1,e:"La syntaxe suit le type : accolades pour SET et MAP, crochets pour LIST.",co:1,cv:2},
+{q:"Une alerte écrite en double dans un SET est…",o:["Ignorée : le SET ne garde qu’une fois chaque valeur","Dupliquée dans la collection","Transformée en LIST","Refusée par Cassandra"],a:0,e:"Un SET déduplique automatiquement les valeurs.",co:1,cv:2}]},
 {n:"Insérer events",ic:"alert",ex:[
 {q:"Étape 3 : insère dans events l’événement 1 : station ST001, horodatage 2025-02-10 09:55:00, type_event 'redemarrage_capteur', tags {'info', 'auto-restart'}.",b:ie("ST001","2025-02-10 09:55:00","redemarrage_capteur","{'info', 'auto-restart'}"),x:["['info', 'auto-restart']"],e:"Les tags forment un SET."},
 {q:"Étape 3 : insère dans events l’événement 2 : station ST001, horodatage 2025-02-10 10:05:00, type_event 'batterie_faible', tags {'warning', 'battery'}.",b:ie("ST001","2025-02-10 10:05:00","batterie_faible","{'warning', 'battery'}"),x:["'ST002',"],e:"Même station que l’événement 1."},
-{q:"Étape 3 : insère dans events l’événement 3 : station ST002, horodatage 2025-02-10 10:15:00, type_event 'panne_capteur_pm25', tags {'critical', 'maintenance'}.",b:ie("ST002","2025-02-10 10:15:00","panne_capteur_pm25","{'critical', 'maintenance'}"),x:["'ST001',","'batterie_faible',"],e:"Une station peut avoir plusieurs événements : un par horodatage."}]},
+{q:"Étape 3 : insère dans events l’événement 3 : station ST002, horodatage 2025-02-10 10:15:00, type_event 'panne_capteur_pm25', tags {'critical', 'maintenance'}.",b:ie("ST002","2025-02-10 10:15:00","panne_capteur_pm25","{'critical', 'maintenance'}"),x:["'ST001',","'batterie_faible',"],e:"Une station peut avoir plusieurs événements : un par horodatage."},
+{q:"Dans une partition events, qu’est-ce qui identifie une ligne précise ?",o:["Le type_event","La clustering key horodatage, combinée à station_id","Le SET tags","L’ordre d’insertion"],a:1,e:"La clé primaire complète (station_id, horodatage) identifie la ligne.",co:1,cv:2},
+{q:"Pourquoi stocker les tags dans un SET plutôt que dans une LIST ?",o:["Un SET est plus rapide à lire qu’un TEXT","Une LIST interdit les doublons","Un tag ne doit pas être dupliqué et son ordre n’a pas d’importance","Un SET remplace la clé primaire"],a:2,e:"SET = unicité sans ordre ; LIST = ordre avec doublons possibles.",co:1,cv:2}]},
 {n:"Mise à jour",ic:"pencil",ex:[
 {q:"Étape 4 : pour la mesure de ST001 du 2025-02-10 à 10:10:00, remplace la valeur co2 par 525.",b:U("co2 = 525",T2),x:["INSERT","DELETE"],e:"Il faut toute la clé primaire dans le WHERE."},
 {q:"Que fait un UPDATE sur une ligne qui n’existe pas ?",o:["Il la crée (upsert)","Il renvoie une erreur","Il ne fait rien","Il crée une partition vide"],a:0,e:"INSERT et UPDATE sont tous deux des upserts."},
-{q:"Étape 4 : tape la requête qui remplace la valeur pm25 par 19.5 pour la mesure de ST001 du 2025-02-10 à 10:20:00.",t:U("pm25 = 19.5",T3).join(" "),e:"Le timestamp de pm25 sera plus récent que celui des autres colonnes."}]},
+{q:"Étape 4 : tape la requête qui remplace la valeur pm25 par 19.5 pour la mesure de ST001 du 2025-02-10 à 10:20:00.",t:U("pm25 = 19.5",T3).join(" "),e:"Le timestamp de pm25 sera plus récent que celui des autres colonnes."},
+{q:"Un UPDATE qui ne touche qu’une colonne modifie…",o:["Uniquement le timestamp de cette colonne","Le timestamp de toute la partition","Toute la ligne, colonne par colonne","La clé primaire"],a:0,e:"En Cassandra, chaque colonne porte son propre timestamp. Les autres gardent le leur.",co:1,cv:2},
+{q:"Peut-on modifier une colonne de la clé primaire avec UPDATE ?",o:["Oui, avec SET","Non, la clé primaire est immuable ; il faut supprimer puis réinsérer","Oui, avec $set","Seulement si la table est vide"],a:1,e:"La clé primaire définit l’emplacement de la ligne : on ne la met pas à jour.",co:1,cv:2}]},
 {n:"Collections",ic:"layers",ex:[
 {q:"Étape 5 : sur la mesure de ST001 du 2025-02-10 à 10:00:00, ajoute l’alerte 'PM25_VeryHigh' au SET alertes (sans écraser les alertes existantes).",b:U("alertes = alertes + {'PM25_VeryHigh'}",T1),x:["alertes = {'PM25_VeryHigh'}"],e:"+ ajoute sans écraser le SET."},
 {q:"Étape 5 : sur la mesure de ST001 du 2025-02-10 à 10:20:00, ajoute le capteur 'Humidity' à la LIST capteurs (sans écraser les capteurs existants).",b:U("capteurs = capteurs + ['Humidity']",T3),x:["capteurs = capteurs + {'Humidity'}"],e:"Une LIST s’écrit avec des crochets."},
 {q:"Quel opérateur ajoute un élément sans écraser la collection ?",o:["+","=","||","APPEND"],a:0,e:"collection = collection + {...} ajoute ; sans « + » tout est remplacé."},
-{q:"Étape 5 : tape la requête qui ajoute (ou modifie) dans la MAP meta de la mesure de ST001 du 2025-02-10 à 10:10:00 la clé 'quartier' avec la valeur 'Bellecour'.",t:[U("meta['quartier'] = 'Bellecour'",T2).join(" "),U("meta = meta + {'quartier': 'Bellecour'}",T2).join(" ")],e:"meta['clé'] = valeur (ou meta = meta + {...}) crée ou modifie la clé."}]},
+{q:"Étape 5 : tape la requête qui ajoute (ou modifie) dans la MAP meta de la mesure de ST001 du 2025-02-10 à 10:10:00 la clé 'quartier' avec la valeur 'Bellecour'.",t:[U("meta['quartier'] = 'Bellecour'",T2).join(" "),U("meta = meta + {'quartier': 'Bellecour'}",T2).join(" ")],e:"meta['clé'] = valeur (ou meta = meta + {...}) crée ou modifie la clé."},
+{q:"Que fait alertes = alertes + {'PM25_High'} ?",o:["Ajoute l’alerte sans écraser les autres","Remplace tout le SET","Supprime l’alerte","Crée une nouvelle colonne"],a:0,e:"Le + ajoute à la collection existante ; une affectation directe remplacerait tout.",co:1,cv:2},
+{q:"Quel opérateur retire une valeur d’un SET sans toucher aux autres ?",o:["+","-","=","DELETE"],a:1,e:"collection = collection - {valeur} retire l’élément ; + l’ajoute.",co:1,cv:2}]},
 {n:"Suppressions",ic:"trash",ex:[
 {q:"Étape 6 : sur la mesure de ST001 du 2025-02-10 à 10:20:00, supprime uniquement la colonne pm25 (la ligne reste).",b:["DELETE","pm25","FROM","mesures"].concat(W(T3),[";"]),x:["*","DROP"],e:"Nommer la colonne ne supprime qu’elle (la ligne reste)."},
 {q:"Étape 6 : tape la requête qui supprime uniquement la clé « zone » de la MAP meta de la mesure de ST001 du 2025-02-10 à 10:00:00.",t:["DELETE","meta['zone']","FROM","mesures"].concat(W(T1),[";"]).join(" "),e:"On cible l’élément avec meta['zone']."},
-{q:"Que laisse Cassandra après un DELETE ?",o:["Un tombstone, nettoyé plus tard par compaction","Rien : la donnée disparaît tout de suite","Une copie de sauvegarde","Un verrou sur la partition"],a:0,e:"Les suppressions sont des écritures (tombstones), purgées par compaction après gc_grace_seconds."}]},
+{q:"Que laisse Cassandra après un DELETE ?",o:["Un tombstone, nettoyé plus tard par compaction","Rien : la donnée disparaît tout de suite","Une copie de sauvegarde","Un verrou sur la partition"],a:0,e:"Les suppressions sont des écritures (tombstones), purgées par compaction après gc_grace_seconds."},
+{q:"Quel est le rôle de gc_grace_seconds pour un tombstone ?",o:["Chiffrer la suppression","Compter les lignes supprimées","Attendre avant de purger le tombstone, le temps que les réplicas le reçoivent","Créer une sauvegarde"],a:2,e:"Le tombstone est conservé pendant gc_grace_seconds avant purge par compaction, pour éviter qu’une réplica en retard ressuscite la donnée.",co:1,cv:2},
+{q:"Que supprime DELETE FROM mesures WHERE station_id = 'ST001' AND date_heure = '2025-02-10 10:00:00' ?",o:["La ligne entière identifiée par la clé","Seulement la colonne pm25","La table mesures","Le keyspace"],a:0,e:"Sans nom de colonne, DELETE supprime la ligne entière. DELETE pm25 FROM … ne supprime qu’une colonne.",co:1,cv:2}]},
 {n:"SELECT",ic:"search",ex:[
 {q:"Étape 7 : affiche toutes les mesures de ST001.",b:SEL,x:["ALL","GROUP BY"],e:"Filtrer sur la partition key est la requête la plus efficace."},
 {q:"Étape 7 : pour ST001, affiche uniquement les colonnes date_heure, pm25, ozone et alertes.",b:["SELECT","date_heure, pm25, ozone, alertes","FROM","mesures","WHERE","station_id","=","'ST001'",";"],x:["*","meta"],e:"On liste les colonnes voulues."},
 {q:"Étape 7 : affiche les mesures de ST001 entre 2025-02-10 10:00:00 et 2025-02-10 10:15:00 (bornes incluses).",b:["SELECT","*","FROM","mesures","WHERE","station_id","=","'ST001'","AND","date_heure >= '2025-02-10 10:00:00'","AND","date_heure <= '2025-02-10 10:15:00'",";"],x:["OR","BETWEEN"],e:"Les intervalles ne portent que sur la clustering key, après la partition key."},
 {q:"Étape 7 : tape la requête qui affiche uniquement la colonne alertes pour toutes les mesures de ST001.",t:"SELECT alertes FROM mesures WHERE station_id = 'ST001';",e:"SELECT <colonne> FROM <table> WHERE <partition key>."},
 {q:"Étape 7 : tape la requête qui affiche uniquement la colonne meta pour toutes les mesures de ST001.",t:"SELECT meta FROM mesures WHERE station_id = 'ST001';",e:"Même principe avec la MAP."},
-{q:"Dans un SELECT sur la table mesures (partition key : station_id), pourquoi faut-il quasiment toujours filtrer sur station_id dans le WHERE ?",o:["Il localise la partition ; sinon ALLOW FILTERING (coûteux)","Obligatoire par syntaxe SQL","Il accélère l’affichage seulement","Il n’est pas obligatoire du tout"],a:0,e:"Sans partition key, Cassandra parcourrait tous les nœuds."}]},
+{q:"Dans un SELECT sur la table mesures (partition key : station_id), pourquoi faut-il quasiment toujours filtrer sur station_id dans le WHERE ?",o:["Il localise la partition ; sinon ALLOW FILTERING (coûteux)","Obligatoire par syntaxe SQL","Il accélère l’affichage seulement","Il n’est pas obligatoire du tout"],a:0,e:"Sans partition key, Cassandra parcourrait tous les nœuds."},
+{q:"Pourquoi une requête sans partition key peut-elle être lente ?",o:["Le SELECT est interdit","Cassandra doit interroger tous les nœuds ou utiliser ALLOW FILTERING","Les données sont chiffrées","La table est en lecture seule"],a:1,e:"La partition key permet de localiser les nœuds à interroger. Sans elle, le coordinateur doit parcourir tout le cluster.",co:1,cv:2},
+{q:"À quoi sert ALLOW FILTERING ?",o:["Forcer un filtre non indexé, avec un coût de lecture élevé","Créer un index automatiquement","Accélérer tous les SELECT","Autoriser les INSERT"],a:0,e:"ALLOW FILTERING autorise un filtre qui n’utilise pas la clé primaire, au prix d’un scan. À éviter sur de gros volumes.",co:1,cv:2}]},
 {n:"Timestamps",ic:"clock",ex:[
 {q:"Étape 8 : tape la requête qui affiche les timestamps internes de pm25 et ozone pour la mesure de ST001 du 2025-02-10 à 10:00:00.",t:["WRITETIME(pm25), WRITETIME(ozone)","WRITETIME(ozone), WRITETIME(pm25)","date_heure, WRITETIME(pm25), WRITETIME(ozone)"].map(function(c){return ["SELECT",c,"FROM","mesures"].concat(W(T1),[";"]).join(" ")}),e:"WRITETIME renvoie la date d’écriture en microsecondes."},
 {q:"Comment Cassandra tranche-t-elle deux écritures concurrentes sur une même colonne ?",o:["La plus récente (timestamp) gagne","La première écriture gagne","Le nœud maître décide","Elle refuse la seconde"],a:0,e:"Last-write-wins, colonne par colonne."},
-{q:"Peut-on appeler WRITETIME sur une colonne de la clé primaire (station_id ou date_heure) ?",o:["Non","Oui, la partition key seulement","Oui, toutes","Seulement sur les MAP"],a:0,e:"WRITETIME ne fonctionne que sur les colonnes normales."}]},
+{q:"Peut-on appeler WRITETIME sur une colonne de la clé primaire (station_id ou date_heure) ?",o:["Non","Oui, la partition key seulement","Oui, toutes","Seulement sur les MAP"],a:0,e:"WRITETIME ne fonctionne que sur les colonnes normales."},
+{q:"Deux UPDATE écrivent la même colonne avec les timestamps 100 puis 200. Laquelle gagne ?",o:["Celle de timestamp 200","Celle de timestamp 100","Les deux selon l’ordre d’arrivée","Aucune, Cassandra refuse"],a:0,e:"Last-write-wins compare le timestamp d’écriture, pas la date d’arrivée. Le plus grand gagne.",co:1,cv:2},
+{q:"À quoi sert WRITETIME(colonne) ?",o:["Afficher la date métier de la colonne","Supprimer la colonne","Afficher le timestamp d’écriture en microsecondes","Changer la clé primaire"],a:2,e:"WRITETIME renvoie l’estampille d’écriture interne utilisée pour la résolution des conflits.",co:1,cv:2}]},
 {n:"Théorie du cours",ic:"book",ex:[
 {q:"Quel système de Google a inspiré Cassandra ?",o:["BigTable","Redis","MongoDB","MySQL"],a:0,e:"BigTable (papier OSDI 2006) a inspiré le modèle de données de Cassandra, HBase et Cloud Bigtable ; la distribution P2P vient de Dynamo (Amazon)."},
 {q:"Dans quelle entreprise Cassandra a-t-elle été créée (2008) avant de rejoindre la fondation Apache (2009) ?",o:["Facebook","Google","Amazon","Netflix"],a:0,e:"Créée chez Facebook (2008), rendue open source la même année, puis incubée par Apache en 2009."},
@@ -186,7 +222,9 @@ var L=[
 {q:"SimpleStrategy est adaptée à…",o:["un seul datacenter, démo, TP","la production multi-datacenter","les keyspaces système","aucun cas"],a:0,e:"NetworkTopologyStrategy = production / multi-DC ; LocalStrategy = keyspaces système."},
 {q:"Que signifie replication_factor = 3 ?",o:["3 copies de chaque donnée dans le cluster","3 nœuds maximum","3 partitions par table","3 keyspaces"],a:0,e:"Tolérance aux pannes : si un nœud tombe, les données restent disponibles."},
 {q:"Quels sont les 4 éléments de base de BigTable ?",o:["Table, Row Key, famille de colonnes, colonnes","Base, schéma, ligne, index","Clé, valeur, TTL, batch","Keyspace, partition, nœud, anneau"],a:0,e:"Table, Row Key, Famille de colonnes, Colonnes."},
-{q:"Une partition, c’est…",o:["Un regroupement logique ET physique de lignes sur le même nœud","Une copie de sauvegarde","Un index secondaire","Une colonne spéciale"],a:0,e:"Toutes les lignes ayant la même partition key sont stockées ensemble."}]},
+{q:"Une partition, c’est…",o:["Un regroupement logique ET physique de lignes sur le même nœud","Une copie de sauvegarde","Un index secondaire","Une colonne spéciale"],a:0,e:"Toutes les lignes ayant la même partition key sont stockées ensemble."},
+{q:"Dans le théorème CAP, quel compromis Cassandra privilégie-t-il ?",o:["AP : disponibilité et tolérance au partitionnement","CP : cohérence et partitionnement","CA : cohérence et disponibilité","Aucun : Cassandra garantit les trois"],a:0,e:"Cassandra privilégie la disponibilité et la tolérance aux partitions ; le niveau de cohérence se règle par requête.",co:1,cv:2},
+{q:"Quel est le rôle du nœud coordinateur dans une requête ?",o:["Stocker toutes les données du cluster","Recevoir la requête et la router vers les réplicas concernés","Élire un maître permanent","Créer les keyspaces"],a:1,e:"N’importe quel nœud peut être coordinateur : il route la requête vers les nœuds qui détiennent la partition.",co:1,cv:2}]},
 {n:"Commandes du cours",ic:"cap",ex:[
 {q:"Cours : obtiens la mesure la plus récente de ST001 (une seule ligne).",b:["SELECT","*","FROM","mesures","WHERE","station_id","=","'ST001'","ORDER BY","date_heure DESC","LIMIT 1",";"],x:["ORDER BY date_heure ASC","GROUP BY","TOP 1"],e:"ORDER BY ... DESC + LIMIT 1 exploite le tri du clustering."},
 {q:"Cours : tape la requête qui renvoie la mesure la plus récente de ST001 (tri décroissant sur la clustering key, une seule ligne).",t:"SELECT * FROM mesures WHERE station_id = 'ST001' ORDER BY date_heure DESC LIMIT 1;",e:"ORDER BY ne porte que sur la clustering key."},
@@ -201,7 +239,9 @@ var L=[
 {q:"Que fait « INSERT ... USING TTL x » ?",o:["La donnée expire après x secondes","Elle est insérée x fois","Elle est insérée avec un timestamp x","Elle est chiffrée"],a:0,e:"TTL = durée de vie avant expiration ; SELECT TTL(col) la lit."},
 {q:"À quoi sert BEGIN BATCH ... APPLY BATCH ?",o:["Regrouper des écritures, atomiques sur tout le batch","Accélérer les SELECT","Créer un index","Répliquer un keyspace"],a:0,e:"Un batch LOGGED est atomique sur l’ensemble du batch ; l’isolation n’est garantie qu’à l’intérieur d’une partition. Un batch UNLOGGED n’offre aucune garantie."},
 {q:"Quelle commande efface toutes les lignes d’une table sans la supprimer ?",o:["TRUNCATE","DROP TABLE","DELETE KEYSPACE","CLEAR"],a:0,e:"TRUNCATE vide la table ; DROP TABLE la supprime."},
-{q:"Quelle syntaxe insère une ligne au format JSON ?",o:["INSERT INTO table JSON '{...}';","INSERT JSON INTO table;","INSERT INTO table (JSON) ...;","ADD JSON table;"],a:0,e:"INSERT INTO <table> JSON '{...}'."}]},
+{q:"Quelle syntaxe insère une ligne au format JSON ?",o:["INSERT INTO table JSON '{...}';","INSERT JSON INTO table;","INSERT INTO table (JSON) ...;","ADD JSON table;"],a:0,e:"INSERT INTO <table> JSON '{...}'."},
+{q:"Que renvoie TTL(colonne) dans un SELECT ?",o:["La date de création de la colonne","Le timestamp d’écriture","Le temps restant avant expiration, en secondes","Le nombre de lectures"],a:2,e:"TTL affiche les secondes restantes avant que la colonne expire.",co:1,cv:2},
+{q:"Quelle différence entre un batch LOGGED et UNLOGGED ?",o:["UNLOGGED est plus sûr","LOGGED est atomique via le batchlog, UNLOGGED n’offre aucune garantie","Les deux sont atomiques","LOGGED ne sert qu’aux SELECT"],a:1,e:"Un batch LOGGED garantit l’atomicité sur le batch ; UNLOGGED est une optimisation sans garantie.",co:1,cv:2}]},
 {n:"Documents & BSON",c:"mongo",ic:"file",ex:[
 {q:"Dans MongoDB, à quoi correspond une ligne de table relationnelle ?",o:["Un document","Une collection","Un champ","Un index"],a:0,e:"Table → collection, ligne → document, colonne → champ."},
 {q:"Quel format MongoDB utilise-t-il pour stocker les documents sur disque ?",o:["JSON","BSON","XML","CSV"],a:1,e:"BSON (Binary JSON) est une représentation binaire et typée : il gère des types absents de JSON, comme Date, ObjectId et Decimal128."},
@@ -209,8 +249,9 @@ var L=[
 {q:"Une collection MongoDB impose-t-elle le même schéma à tous ses documents ?",o:["Oui, comme une table SQL","Non : la structure peut varier d’un document à l’autre","Seulement pour les champs imbriqués","Seulement si un index existe"],a:1,e:"Schéma flexible : deux documents d’une même collection peuvent avoir des champs différents."},
 {q:"Quel type choisir pour un prix qui doit rester exact au centime ?",o:["String","Double","Decimal128","Int32"],a:2,e:"NumberDecimal(\"19.99\") stocke un décimal à haute précision, sans arrondi binaire."},
 {q:"Quelle structure de point GeoJSON le TP4 utilise-t-il ?",o:["{ lat: 43.49, lon: -1.52 }","[43.49, -1.52]","\"43.49,-1.52\"","{ type: \"Point\", coordinates: [43.49, -1.52] }"],a:3,e:"Un point GeoJSON a un type et un tableau coordinates. Le standard ordonne [lon, lat] ; le TP4 utilise [lat, lon]."},
-{q:"Reconstitue le document du cours : ville Anglet, sous-document mesures (pm25 42, ozone 18, pollen 32) et position [43.485, -1.533].",b:["{","\"ville\": \"Anglet\",","\"mesures\": {","\"pm25\": 42,","\"ozone\": 18,","\"pollen\": 32","},","\"position\": [43.485, -1.533]","}"],x:["\"mesures\": [","\"position\": { 43.485, -1.533 }"],e:"Un document imbrique un sous-document mesures et un tableau position, sans table ni jointure."}
-]},
+{q:"Reconstitue le document du cours : ville Anglet, sous-document mesures (pm25 42, ozone 18, pollen 32) et position [43.485, -1.533].",b:["{","\"ville\": \"Anglet\",","\"mesures\": {","\"pm25\": 42,","\"ozone\": 18,","\"pollen\": 32","},","\"position\": [43.485, -1.533]","}"],x:["\"mesures\": [","\"position\": { 43.485, -1.533 }"],e:"Un document imbrique un sous-document mesures et un tableau position, sans table ni jointure."},
+{q:"Pourquoi MongoDB stocke-t-il les documents en BSON plutôt qu’en JSON texte ?",o:["BSON est binaire et typé : dates, ObjectId et Decimal128 existent nativement","BSON est lisible à l’œil nu","BSON interdit les tableaux","BSON est un format SQL"],a:0,e:"BSON ajoute des types binaires absents de JSON et permet un parcours plus rapide.",co:1,cv:2},
+{q:"Quel avantage apporte un sous-document imbriqué ?",o:["Supprimer le champ _id","Créer une table relationnelle","Lire les données liées en une seule requête, sans jointure","Interdire les index"],a:2,e:"Un document peut regrouper les données d’une même entité (ville, mesures, position) et se lire d’un coup.",co:1,cv:2}]},
 {n:"Base & collections",c:"mongo",ic:"database",ex:[
 {q:"Comment crée-t-on la base ecotrack dans le shell MongoDB ?",o:["CREATE DATABASE ecotrack;","use ecotrack","db.createDatabase(\"ecotrack\")","new Database(\"ecotrack\")"],a:1,e:"use sélectionne la base ; elle n’est réellement créée qu’à la première insertion."},
 {q:"Tape la commande qui sélectionne la base ecotrack.",t:["use ecotrack;","use ecotrack"],e:"use <base> ; il n’y a pas de CREATE DATABASE en MongoDB."},
@@ -218,16 +259,18 @@ var L=[
 {q:"Insère dans mesures la ville d’Anglet avec pm25 42 et ozone 18.",b:["db.mesures.insertOne({","ville:","\"Anglet\",","pm25:","42,","ozone:","18","});"],x:["db.mesures.insertMany([","\"Anglet\""],e:"insertOne prend un seul document entre accolades."},
 {q:"Insère d’un coup les villes de Lyon (pm25 55) et Paris (pm25 30).",b:["db.mesures.insertMany([","{ ville: \"Lyon\", pm25: 55 },","{ ville: \"Paris\", pm25: 30 }","]);"],x:["db.mesures.insert({","{ ville: \"Nice\", pm25: 30 },"],e:"insertMany reçoit un tableau de documents."},
 {q:"Quelle commande liste les collections de la base courante ?",o:["show collections","show tables","db.list()","SELECT collections"],a:0,e:"show collections (ou db.getCollectionNames())."},
-{q:"Que fait db.mesures.drop() ?",o:["Supprime la base","Supprime la collection mesures et ses documents","Vide un document","Supprime un index"],a:1,e:"drop() supprime une collection ; db.dropDatabase() supprime la base entière."}
-]},
+{q:"Que fait db.mesures.drop() ?",o:["Supprime la base","Supprime la collection mesures et ses documents","Vide un document","Supprime un index"],a:1,e:"drop() supprime une collection ; db.dropDatabase() supprime la base entière."},
+{q:"Quelle commande supprime la base courante ?",o:["db.dropDatabase()","db.drop()","drop database","delete database"],a:0,e:"db.dropDatabase() supprime la base courante ; db.collection.drop() supprime une collection.",co:1,cv:2},
+{q:"Quelle est la différence entre insertOne et insertMany ?",o:["insertOne prend un tableau","insertMany n’accepte qu’un document","insertOne prend un document, insertMany un tableau de documents","Aucune"],a:2,e:"insertMany insère plusieurs documents en un seul appel.",co:1,cv:2}]},
 {n:"Lire & projeter",c:"mongo",ic:"search",ex:[
 {q:"Quelle méthode renvoie un curseur sur tous les documents d’une collection ?",o:["find()","findOne()","get()","select()"],a:0,e:"find() renvoie un curseur ; findOne() renvoie le premier document ou null."},
 {q:"Tape la requête qui affiche toutes les mesures de la ville de Toulouse.",t:"db.mesures.find({ ville: \"Toulouse\" })",e:"find(filtre) garde les documents qui correspondent au filtre."},
 {q:"Affiche uniquement ville et pm25, sans _id.",b:["db.mesures.find({},","{ ville: 1,","pm25: 1,","_id: 0 }",");"],x:["{ ville: 0, pm25: 0, _id: 1 }"],e:"1 inclut le champ, 0 l’exclut ; _id est le seul champ qu’on peut exclure dans une projection d’inclusion."},
 {q:"Affiche uniquement ville et localisation.lon, sans _id.",t:"db.mesures.find({}, { ville: 1, \"localisation.lon\": 1, _id: 0 })",e:"La notation pointée cible un champ imbriqué."},
 {q:"Peut-on mélanger inclusion et exclusion dans une projection ?",o:["Oui, sans limite","Non, sauf pour _id","Oui, si _id est inclus","Seulement sur les tableaux"],a:1,e:"Tous les champs doivent être à 1 (inclusion) ou à 0 (exclusion), avec l’exception de _id."},
-{q:"Que renvoie findOne() si aucun document ne correspond ?",o:["null","[]","Une erreur","Le premier document de la collection"],a:0,e:"findOne() renvoie null ; find() renvoie un curseur vide."}
-]},
+{q:"Que renvoie findOne() si aucun document ne correspond ?",o:["null","[]","Une erreur","Le premier document de la collection"],a:0,e:"findOne() renvoie null ; find() renvoie un curseur vide."},
+{q:"Que renvoie find() immédiatement ?",o:["Un tableau JS de documents","Un curseur paresseux sur les documents","Le premier document seulement","Une erreur si la collection est vide"],a:1,e:"find() renvoie un curseur : les documents sont lus au fur et à mesure de son parcours.",co:1,cv:2},
+{q:"Dans une projection d’inclusion, comment retirer _id du résultat ?",o:["{ _id: 0 }","{ _id: 1 }","{ $unset: { _id: 1 } }","{ _id: null }"],a:0,e:"_id est le seul champ qu’on peut exclure dans une projection d’inclusion.",co:1,cv:2}]},
 {n:"Modifier & supprimer",c:"mongo",ic:"pencil",ex:[
 {q:"Pour Bordeaux, remplace pm25 par 52.",b:["db.mesures.updateOne({ ville: \"Bordeaux\" },","{ $set: { pm25: 52 } }",");"],x:["db.mesures.updateMany(","{ $inc: { pm25: 52 } }"],e:"updateOne modifie le premier document qui correspond ; $set remplace la valeur."},
 {q:"Ajoute le champ humidity = 65 à la mesure de Toulouse.",t:"db.mesures.updateOne({ ville: \"Toulouse\" }, { $set: { humidity: 65 } })",e:"$set crée le champ s’il n’existe pas, sinon le met à jour."},
@@ -235,8 +278,9 @@ var L=[
 {q:"Supprime le document de la ville de Montpellier.",t:"db.mesures.deleteOne({ ville: \"Montpellier\" })",e:"deleteOne supprime au plus un document."},
 {q:"Supprime toutes les mesures où ozone est inférieur à 20.",b:["db.mesures.deleteMany({","ozone: { $lt: 20 }","});"],x:["db.mesures.deleteOne(","{ ozone: { $gt: 20 } }"],e:"$lt = strictement inférieur."},
 {q:"Que se passe-t-il si updateOne ne trouve aucun document ?",o:["Il crée le document seulement avec { upsert: true }","Il le crée toujours","Il renvoie une erreur","Il supprime le premier document"],a:0,e:"Sans { upsert: true }, updateOne ne fait rien et renvoie matchedCount: 0."},
-{q:"Une écriture MongoDB qui modifie un document est…",o:["atomique au niveau du document","atomique sur toute la collection","non atomique","atomique seulement avec un index"],a:0,e:"Chaque document est écrit entièrement ou pas du tout ; plusieurs documents ne forment pas une transaction atomique par défaut."}
-]},
+{q:"Une écriture MongoDB qui modifie un document est…",o:["atomique au niveau du document","atomique sur toute la collection","non atomique","atomique seulement avec un index"],a:0,e:"Chaque document est écrit entièrement ou pas du tout ; plusieurs documents ne forment pas une transaction atomique par défaut."},
+{q:"Quelle méthode modifie tous les documents qui correspondent au filtre ?",o:["updateOne","findOne","updateMany","insertMany"],a:2,e:"updateOne s’arrête au premier document ; updateMany applique la modification à tous les correspondants.",co:1,cv:2},
+{q:"Que renvoie updateOne quand aucun document ne correspond, sans upsert ?",o:["Une erreur","matchedCount: 0 et modifiedCount: 0","null","Le document créé"],a:1,e:"Sans { upsert: true }, updateOne ne crée rien et renvoie des compteurs à 0.",co:1,cv:2}]},
 {n:"Imbrication",c:"mongo",ic:"layers",ex:[
 {q:"Affiche les citoyens asthmatiques.",t:"db.citoyens.find({ \"profil_sante.asthme\": true })",e:"La notation pointée traverse le sous-document profil_sante."},
 {q:"Affiche les citoyens allergiques au pollen.",t:"db.citoyens.find({ \"profil_sante.allergies\": \"pollen\" })",e:"Un filtre sur un tableau correspond si au moins un élément est égal à la valeur."},
@@ -244,8 +288,9 @@ var L=[
 {q:"Affiche les citoyens qui ont au moins 2 allergies.",t:"db.citoyens.find({ $expr: { $gte: [{ $size: \"$profil_sante.allergies\" }, 2] } })",e:"$expr compare la taille du tableau ($size) à 2 avec $gte : au moins 2 allergies. $size seul imposerait exactement 2."},
 {q:"Ajoute « pollution » aux allergies de Martin.",b:["db.citoyens.updateOne({ nom: \"Martin\" },","{ $push: { \"profil_sante.allergies\": \"pollution\" } }",");"],x:["{ $pull: { \"profil_sante.allergies\": \"pollution\" } }","{ $set: { allergies: \"pollution\" } }"],e:"$push ajoute un élément à un tableau sans écraser les autres."},
 {q:"Remplace la position de Yamina par [43.51, -1.50].",t:["db.citoyens.updateOne({ nom: \"Yamina\" }, { $set: { \"position.coordinates\": [43.51, -1.50] } })","db.citoyens.updateOne({ nom: \"Yamina\" }, { $set: { \"position.coordinates\": [43.51, -1.5] } })"],e:"Le chemin pointé position.coordinates cible le tableau à remplacer."},
-{q:"Que fait $pull ?",o:["Il retire toutes les occurrences d’une valeur d’un tableau","Il ajoute un élément","Il vide la collection","Il supprime le document"],a:0,e:"$pull retire les éléments égaux à la valeur donnée ; $push ajoute."}
-]},
+{q:"Que fait $pull ?",o:["Il retire toutes les occurrences d’une valeur d’un tableau","Il ajoute un élément","Il vide la collection","Il supprime le document"],a:0,e:"$pull retire les éléments égaux à la valeur donnée ; $push ajoute."},
+{q:"Comment filtrer sur le champ asthme du sous-document profil_sante ?",o:["Avec la notation pointée \"profil_sante.asthme\"","Avec une jointure","Avec $join","Impossible sans collection séparée"],a:0,e:"La notation pointée traverse le sous-document, entre guillemets dans le filtre.",co:1,cv:2},
+{q:"Que fait un filtre { \"profil_sante.allergies\": \"pollen\" } sur un tableau ?",o:["Il exige que toutes les valeurs soient pollen","Il correspond si au moins un élément vaut pollen","Il compte les éléments","Il remplace le tableau"],a:1,e:"MongoDB compare chaque élément du tableau ; une correspondance suffit.",co:1,cv:2}]},
 {n:"Opérateurs",c:"mongo",ic:"target",ex:[
 {q:"Trouve les mesures où pm25 est supérieur ou égal à 45.",t:"db.mesures.find({ pm25: { $gte: 45 } })",e:"$gte = greater than or equal (supérieur ou égal)."},
 {q:"Trouve les mesures où ozone est strictement inférieur à 25.",t:"db.mesures.find({ ozone: { $lt: 25 } })",e:"$lt = less than (strictement inférieur)."},
@@ -253,8 +298,9 @@ var L=[
 {q:"Mesures avec pm25 inférieur à 30 OU ozone supérieur à 25.",b:["db.mesures.find({","$or: [","{ pm25: { $lt: 30 } },","{ ozone: { $gt: 25 } }","] });"],x:["$and: [","{ ozone: { $lt: 25 } },"],e:"$or suffit qu’une seule condition soit vraie."},
 {q:"Affiche les mesures de Bordeaux et de Nice avec $in.",t:"db.mesures.find({ ville: { $in: [\"Bordeaux\", \"Nice\"] } })",e:"$in teste l’appartenance à une liste ; équivalent à un $or sur la même clé."},
 {q:"Affiche les citoyens dont le nom commence par M, sans tenir compte de la casse.",t:["db.citoyens.find({ nom: { $regex: \"^M\", $options: \"i\" } })","db.citoyens.find({ nom: /^M/i })"],e:"$regex filtre par expression régulière ; ^M signifie commence par M."},
-{q:"Quelle différence entre $in et $or ?",o:["$in compare une seule clé à plusieurs valeurs, $or combine plusieurs conditions","Aucune, ce sont des synonymes","$in ne marche que sur les nombres","$or ne marche que sur les tableaux"],a:0,e:"$in est un raccourci pour plusieurs égalités sur le même champ."}
-]},
+{q:"Quelle différence entre $in et $or ?",o:["$in compare une seule clé à plusieurs valeurs, $or combine plusieurs conditions","Aucune, ce sont des synonymes","$in ne marche que sur les nombres","$or ne marche que sur les tableaux"],a:0,e:"$in est un raccourci pour plusieurs égalités sur le même champ."},
+{q:"Quelle différence entre $gt et $gte ?",o:["$gt inclut la borne","$gte est strictement supérieur","$gt est strictement supérieur, $gte supérieur ou égal","Aucune"],a:2,e:"gt = greater than ; gte = greater than or equal.",co:1,cv:2},
+{q:"Comment exprimer deux conditions obligatoires sur des champs différents ?",o:["Les placer dans le même objet filtre ou utiliser $and","Utiliser $or uniquement","Utiliser $in uniquement","Créer deux collections"],a:0,e:"Un objet filtre combine ses champs avec un ET implicite ; $and rend le ET explicite.",co:1,cv:2}]},
 {n:"Mises à jour",c:"mongo",ic:"refresh",ex:[
 {q:"Augmente de 1 le score_risque de Dubois.",t:"db.citoyens.updateOne({ nom: \"Dubois\" }, { $inc: { score_risque: 1 } })",e:"$inc ajoute la valeur indiquée ; une valeur négative décrémente."},
 {q:"Supprime le champ note de Martin.",t:"db.citoyens.updateOne({ nom: \"Martin\" }, { $unset: { note: \"\" } })",e:"$unset supprime le champ, quelle que soit la valeur passée."},
@@ -262,16 +308,18 @@ var L=[
 {q:"Retire « acariens » des allergies de Yamina.",t:"db.citoyens.updateOne({ nom: \"Yamina\" }, { $pull: { \"profil_sante.allergies\": \"acariens\" } })",e:"$pull retire toutes les occurrences de la valeur."},
 {q:"Ajoute le champ note = « suivi renforcé » à Martin.",b:["db.citoyens.updateOne({ nom: \"Martin\" },","{ $set: { note: \"suivi renforcé\" } }",");"],x:["{ $unset: { note: 1 } }","{ $inc: { note: 1 } }"],e:"$set crée ou remplace le champ."},
 {q:"Quelle différence entre $set: { note: null } et $unset: { note: \"\" } ?",o:["$set met la valeur null, $unset supprime le champ","Les deux suppriment le champ","Les deux mettent null","$unset met une chaîne vide"],a:0,e:"Un champ null existe encore ; un champ supprimé n’existe plus."},
-{q:"Quel opérateur ajoute un élément seulement s’il n’est pas déjà présent ?",o:["$addToSet","$push","$set","$inc"],a:0,e:"$addToSet évite les doublons ; $push les autorise."}
-]},
+{q:"Quel opérateur ajoute un élément seulement s’il n’est pas déjà présent ?",o:["$addToSet","$push","$set","$inc"],a:0,e:"$addToSet évite les doublons ; $push les autorise."},
+{q:"Que fait $set sur un champ qui n’existe pas encore ?",o:["Il renvoie une erreur","Il crée le champ","Il ignore la mise à jour","Il supprime le document"],a:1,e:"$set crée le champ s’il est absent, sinon remplace sa valeur.",co:1,cv:2},
+{q:"Que fait $inc avec une valeur négative ?",o:["Il supprime le champ","Il inverse la valeur","Il décrémente le champ","Il refuse les nombres négatifs"],a:2,e:"$inc ajoute la valeur donnée : une valeur négative soustrait.",co:1,cv:2}]},
 {n:"Agrégation",c:"mongo",ic:"trend",ex:[
 {q:"Qu’est-ce qu’un pipeline d’agrégation ?",o:["Une sauvegarde automatique","Une suite d’étapes qui transforment les documents","Un index composé","Une transaction"],a:1,e:"Chaque étage reçoit les documents de l’étage précédent."},
 {q:"Compte le nombre de mesures par ville.",b:["db.mesures.aggregate([","{ $group: { _id: \"$ville\", nb: { $sum: 1 } } }","]);"],x:["{ $group: { _id: \"$ville\", nb: { $count: 1 } } }","{ $count: \"$ville\" }"],e:"$sum: 1 compte un document par ligne du groupe."},
 {q:"Compte les mesures par ville en ne gardant que celles où ozone est supérieur ou égal à 20.",b:["db.mesures.aggregate([","{ $match: { ozone: { $gte: 20 } } },","{ $group: { _id: \"$ville\", nb: { $sum: 1 } } }","]);"],x:["{ $group: { ozone: { $gte: 20 } } }","{ $filter: { ozone: 20 } }"],e:"$match filtre en amont, $group compte ensuite."},
 {q:"Dans $group, que représente _id ?",o:["Le nom de la collection","Un index obligatoire","La clé de regroupement","Le document source"],a:2,e:"_id: \"$ville\" regroupe par ville ; _id: null regroupe tous les documents ensemble."},
 {q:"Quel étage garde seulement les documents qui correspondent à un filtre ?",o:["$match","$group","$sort","$project"],a:0,e:"$match se place tôt dans le pipeline pour réduire le volume traité."},
-{q:"Quel étage choisit ou calcule les champs de sortie ?",o:["$match","$project","$sort","$limit"],a:1,e:"$project construit la forme finale du document."}
-]},
+{q:"Quel étage choisit ou calcule les champs de sortie ?",o:["$match","$project","$sort","$limit"],a:1,e:"$project construit la forme finale du document."},
+{q:"Pourquoi placer $match avant $group ?",o:["Pour réduire le nombre de documents à regrouper","Pour trier les résultats","Pour créer un index","Pour éviter le $sort"],a:0,e:"$match filtre en amont : moins de documents entrent dans $group, donc le pipeline est plus rapide.",co:1,cv:2},
+{q:"Que fait $sort: { moyenne_pm25: -1 } ?",o:["Trie par moyenne_pm25 croissante","Trie par moyenne_pm25 décroissante","Supprime le champ moyenne_pm25","Groupe par moyenne_pm25"],a:1,e:"-1 = décroissant ; 1 = croissant.",co:1,cv:2}]},
 {n:"Réplication",c:"mongo",ic:"server",ex:[
 {q:"Qu’est-ce qu’un replica set ?",o:["Un groupe de serveurs qui partagent des copies des mêmes documents","Une collection dupliquée","Un index répliqué","Un fichier de sauvegarde"],a:0,e:"Un primary reçoit les écritures, les secondaries les répliquent."},
 {q:"Quel nœud reçoit les écritures dans un replica set ?",o:["Un secondary","Le primary","L’arbitre","Tous en même temps"],a:1,e:"Les secondaries rejouent l’oplog du primary et peuvent servir les lectures selon la read preference."},
@@ -279,16 +327,18 @@ var L=[
 {q:"Que se passe-t-il quand le primary tombe ?",o:["Les secondaries élisent un nouveau primary","Un administrateur doit intervenir","Un secondary devient arbiter","Les données sont supprimées"],a:0,e:"MongoDB élit un nouveau primary : la haute disponibilité est automatique."},
 {q:"À quoi sert un arbitre ?",o:["À stocker une copie des documents","À voter lors des élections, sans stocker de données","À servir les lectures","À compresser les données"],a:1,e:"L’arbitre ajoute un votant sans stocker de données, pour conserver un nombre impair de votants."},
 {q:"Que garantit l’atomicité MongoDB ?",o:["Une écriture est atomique sur toute la base","Les transactions sont interdites","Rien du tout","Une écriture est atomique au niveau d’un document"],a:3,e:"Chaque document est écrit entièrement ou pas du tout ; sans transaction, une opération sur plusieurs documents n’est pas atomique globalement."},
-{q:"Quel est le principal point d’attention du schéma flexible ?",o:["Les lectures deviennent impossibles","Les index sont interdits","La cohérence des documents est à gérer","Les documents ne peuvent pas être imbriqués"],a:2,e:"Un schéma variable demande de la discipline : mêmes noms de champs, mêmes types."}
-]},{n:"TP4 · CRUD",c:"mongo",ic:"table",ex:[
+{q:"Quel est le principal point d’attention du schéma flexible ?",o:["Les lectures deviennent impossibles","Les index sont interdits","La cohérence des documents est à gérer","Les documents ne peuvent pas être imbriqués"],a:2,e:"Un schéma variable demande de la discipline : mêmes noms de champs, mêmes types."},
+{q:"Pour garantir une élection automatique en cas de panne, combien de membres votants faut-il ?",o:["3","1","2","5"],a:0,e:"Avec 2 votants, il n’y a pas de majorité si l’un tombe ; 3 votants (ou 2 données + arbitre) permettent l’élection.",co:1,cv:2},
+{q:"Une lecture sur un secondary est-elle toujours à jour ?",o:["Oui, elle est fortement cohérente","Oui, le primary la valide avant","Non, elle peut être en retard selon la read preference","Il n’y a pas de secondary"],a:2,e:"Les secondaries rejouent l’oplog avec un léger délai ; readPreference décide où lire.",co:1,cv:2}]},{n:"TP4 · CRUD",c:"mongo",ic:"table",ex:[
 {q:"Partie 1.2a – Insère dans mesures la ville de Bordeaux avec pm25 48 et ozone 19.",b:["db.mesures.insertOne({","ville:","\"Bordeaux\",","pm25:","48,","ozone:","19","});"],x:["db.mesures.insertMany([","\"Bordeaux\""],e:"insertOne prend un seul document ; les champs non fournis n’existent pas dans le document."},
 {q:"Partie 1.2b – Insère dans mesures le document complet de Toulouse : pm25 36, ozone 22, actif true, date_mesure du jour, localisation { lat: 43.60, lon: 1.44 }, capteurs [\"AQ-TLS-01\", \"AQ-TLS-02\"], pollen null.",b:["db.mesures.insertOne({","ville:","\"Toulouse\",","pm25:","36,","ozone:","22,","actif:","true,","date_mesure:","new Date(),","localisation:","{","lat:","43.60,","lon:","1.44","},","capteurs:","[\"AQ-TLS-01\",","\"AQ-TLS-02\"],","pollen:","null","});"],x:["actif: \"oui\",","new Date","[43.60, 1.44],"],e:"Un document peut mélanger champs simples, booléen, date, sous-document, tableau et null."},
 {q:"Partie 1.2c – Insère d’un coup Marseille (pm25 58, ozone 20), Nice (pm25 34, ozone 17) et Montpellier (pm25 45, ozone 23).",b:["db.mesures.insertMany([","{","ville:","\"Marseille\",","pm25:","58,","ozone:","20","},","{","ville:","\"Nice\",","pm25:","34,","ozone:","17","},","{","ville:","\"Montpellier\",","pm25:","45,","ozone:","23","}","]);"],x:["db.mesures.insertOne([","\"Marseille\","],e:"insertMany reçoit un tableau : une accolade par document, séparées par des virgules."},
 {q:"Partie 1.3c – Affiche seulement ville et ozone, sans _id.",b:["db.mesures.find({},","{ ville: 1,","ozone: 1,","_id: 0 }",");"],x:["{ ville: 0, ozone: 0, _id: 1 }"],e:"1 = champ affiché, 0 = champ masqué ; _id: 0 retire l’identifiant."},
 {q:"Partie 1.3d – Affiche seulement ville et localisation.lat, sans _id.",t:"db.mesures.find({}, { ville: 1, \"localisation.lat\": 1, _id: 0 })",e:"La notation pointée atteint un champ du sous-document localisation."},
 {q:"Partie 1.4d – Ajoute niveau_pollution = « élevé » à toutes les villes où pm25 > 50.",b:["db.mesures.updateMany({ pm25: { $gt: 50 } },","{ $set: { niveau_pollution: \"élevé\" } }",");"],x:["db.mesures.updateOne(","{ $inc: { niveau_pollution: 1 } }"],e:"updateMany modifie tous les documents qui satisfont le filtre."},
-{q:"Partie 1.5b – Supprime tous les documents où ozone < 20.",t:"db.mesures.deleteMany({ ozone: { $lt: 20 } })",e:"deleteMany supprime tous les documents correspondants ; $lt = strictement inférieur."}
-]},
+{q:"Partie 1.5b – Supprime tous les documents où ozone < 20.",t:"db.mesures.deleteMany({ ozone: { $lt: 20 } })",e:"deleteMany supprime tous les documents correspondants ; $lt = strictement inférieur."},
+{q:"Que se passe-t-il si insertOne reçoit un _id déjà utilisé ?",o:["MongoDB renvoie une erreur de clé dupliquée","Il remplace le document","Il crée un doublon","Il génère un nouvel _id"],a:0,e:"_id est unique dans une collection : un doublon est refusé.",co:1,cv:2},
+{q:"Quelle méthode supprime plusieurs documents d’un coup ?",o:["deleteMany","deleteOne","drop","removeOne"],a:0,e:"deleteMany applique le filtre à tous les documents correspondants ; drop supprime la collection entière.",co:1,cv:2}]},
 {n:"TP4 · Citoyens",c:"mongo",ic:"pin",ex:[
 {q:"Partie 2.1 – Crée le document de Yamina Khelifi : asthme true, allergies [\"pollen\", \"acariens\"], position GeoJSON [43.49, -1.52], deux alertes datées du jour (pollen niveau moyen, pollution niveau élevé), score_risque Decimal128 1.75.",b:["db.citoyens.insertOne({","nom: \"Yamina\",","\"prénom\": \"Khelifi\",","profil_sante: { asthme: true, allergies: [\"pollen\", \"acariens\"] },","position: { type: \"Point\", coordinates: [43.49, -1.52] },","historique_alertes: [","{ type: \"pollen\", niveau: \"moyen\", date: new Date() },","{ type: \"pollution\", niveau: \"élevé\", date: new Date() }","],","score_risque: NumberDecimal(\"1.75\")","});"],x:["position: { type: \"Point\", coordinates: [-1.52, 43.49] },","score_risque: 1.75"],e:"Le tableau coordinates reprend les valeurs du TP ; NumberDecimal(\"1.75\") garde la précision décimale."},
 {q:"Partie 2.2 – Crée le document de Martin Camille : asthme false, allergies vides, position [48.8566, 2.3522], villes_visitées [\"Paris\", \"Lyon\"], une alerte pollution faible, score_risque 1.10.",b:["db.citoyens.insertOne({","nom: \"Martin\",","\"prénom\": \"Camille\",","profil_sante: { asthme: false, allergies: [] },","position: { type: \"Point\", coordinates: [48.8566, 2.3522] },","\"villes_visitées\": [\"Paris\", \"Lyon\"],","historique_alertes: [{ type: \"pollution\", niveau: \"faible\", date: new Date() }],","score_risque: NumberDecimal(\"1.10\")","});"],x:["profil_sante: { asthme: false, allergies: [\"pollen\"] },","\"villes_visitées\": [\"Paris\"]"],e:"Un tableau vide s’écrit [] ; un tableau d’objets garde une accolade par alerte."},
@@ -297,8 +347,9 @@ var L=[
 {q:"Partie 2.3b – Affiche les citoyens allergiques au pollen.",t:"db.citoyens.find({ \"profil_sante.allergies\": \"pollen\" })",e:"Un filtre sur un tableau correspond si un élément vaut la valeur cherchée."},
 {q:"Partie 2.3c – Affiche uniquement la position GPS de Yamina.",b:["db.citoyens.find({ nom: \"Yamina\" },","{ position: 1, _id: 0 }",");"],x:["{ position: 0, _id: 1 }"],e:"On projette le sous-document position en entier."},
 {q:"Partie 2.4c – Ajoute une alerte pollen de niveau élevé, datée du jour, à l’historique de Dubois.",b:["db.citoyens.updateOne({ nom: \"Dubois\" },","{ $push: { historique_alertes: { type: \"pollen\", niveau: \"élevé\", date: new Date() } } }",");"],x:["{ $set: { historique_alertes: { type: \"pollen\" } } }","{ $pull: { historique_alertes: \"pollen\" } }"],e:"$push ajoute un document à la fin du tableau historique_alertes."},
-{q:"Partie 2.4b – Remplace la position de Yamina par [43.51, -1.50].",t:["db.citoyens.updateOne({ nom: \"Yamina\" }, { $set: { \"position.coordinates\": [43.51, -1.50] } })","db.citoyens.updateOne({ nom: \"Yamina\" }, { $set: { \"position.coordinates\": [43.51, -1.5] } })"],e:"$set sur position.coordinates remplace le tableau de coordonnées."}
-]},
+{q:"Partie 2.4b – Remplace la position de Yamina par [43.51, -1.50].",t:["db.citoyens.updateOne({ nom: \"Yamina\" }, { $set: { \"position.coordinates\": [43.51, -1.50] } })","db.citoyens.updateOne({ nom: \"Yamina\" }, { $set: { \"position.coordinates\": [43.51, -1.5] } })"],e:"$set sur position.coordinates remplace le tableau de coordonnées."},
+{q:"Pourquoi utiliser NumberDecimal(\"1.75\") pour un score ?",o:["Pour stocker une chaîne","Pour créer un tableau","Pour éviter les arrondis binaires des nombres flottants","Pour indexer le champ"],a:2,e:"Decimal128 conserve la précision décimale, utile pour les scores et les montants.",co:1,cv:2},
+{q:"Que fait un filtre $size: 2 sur un tableau ?",o:["Il garde les tableaux de 2 éléments ou plus","Il garde les documents dont le tableau a exactement 2 éléments","Il prend les 2 premiers éléments","Il supprime 2 éléments"],a:1,e:"$size compare la taille exacte du tableau. Pour au moins 2, on utilise $expr avec $gte.",co:1,cv:2}]},
 {n:"TP4 · Requêtes",c:"mongo",ic:"target",ex:[
 {q:"Partie 3.1a – Trouve les mesures où pm25 > 45.",t:"db.mesures.find({ pm25: { $gt: 45 } })",e:"$gt = strictement supérieur."},
 {q:"Partie 3.1b – Trouve les mesures où ozone ≤ 22.",t:"db.mesures.find({ ozone: { $lte: 22 } })",e:"$lte = inférieur ou égal."},
@@ -306,29 +357,33 @@ var L=[
 {q:"Partie 3.2d – Trouve les mesures où pm25 < 30 OU ozone > 25.",t:"db.mesures.find({ $or: [{ pm25: { $lt: 30 } }, { ozone: { $gt: 25 } }] })",e:"$or reçoit un tableau de conditions, une seule suffit."},
 {q:"Partie 3 – Affiche les mesures des villes de Bordeaux et de Nice avec $in.",t:"db.mesures.find({ ville: { $in: [\"Bordeaux\", \"Nice\"] } })",e:"$in teste l’appartenance d’un champ à une liste de valeurs."},
 {q:"Partie 3 – Affiche les citoyens dont le nom commence par M (insensible à la casse) avec $regex.",t:["db.citoyens.find({ nom: { $regex: \"^M\", $options: \"i\" } })","db.citoyens.find({ nom: /^M/i })"],e:"^M ancre le début du nom ; l’option i ignore la casse."},
-{q:"Partie 3.4g – Affiche les citoyens dont le tableau d’allergies contient exactement 2 éléments.",t:["db.citoyens.find({ \"profil_sante.allergies\": { $size: 2 } })","db.citoyens.find({ $expr: { $eq: [{ $size: \"$profil_sante.allergies\" }, 2] } })"],e:"$size: 2 garde les tableaux qui contiennent exactement 2 éléments ; $expr avec $eq fait la même chose."}
-]},
+{q:"Partie 3.4g – Affiche les citoyens dont le tableau d’allergies contient exactement 2 éléments.",t:["db.citoyens.find({ \"profil_sante.allergies\": { $size: 2 } })","db.citoyens.find({ $expr: { $eq: [{ $size: \"$profil_sante.allergies\" }, 2] } })"],e:"$size: 2 garde les tableaux qui contiennent exactement 2 éléments ; $expr avec $eq fait la même chose."},
+{q:"Quelle différence entre $and et $or ?",o:["$and exige toutes les conditions, $or en suffit une","$and suffit une, $or exige toutes","Les deux sont identiques","$or ne marche que sur les tableaux"],a:0,e:"$and = toutes les conditions vraies ; $or = au moins une vraie.",co:1,cv:2},
+{q:"Que fait l’option \"i\" dans { $regex: \"^M\", $options: \"i\" } ?",o:["Elle ignore la casse","Elle inverse la regex","Elle limite à un résultat","Elle trie les résultats"],a:0,e:"i = case-insensitive : m et M correspondent.",co:1,cv:2}]},
 {n:"TP4 · Agrégats",c:"mongo",ic:"trend",ex:[
 {q:"Partie 4.1 – Groupe les mesures par ville et affiche la moyenne de pm25.",b:["db.mesures.aggregate([","{ $group: { _id: \"$ville\", moyenne_pm25: { $avg: \"$pm25\" } } }","]);"],x:["{ $group: { _id: \"$pm25\", moyenne_pm25: { $avg: \"$ville\" } } }","{ $avg: { _id: \"$ville\" } }"],e:"_id: \"$ville\" est la clé de regroupement ; $avg calcule la moyenne."},
 {q:"Partie 4.2 – Classe les villes du pm25 moyen le plus élevé au plus faible.",b:["db.mesures.aggregate([","{ $group: { _id: \"$ville\", moyenne_pm25: { $avg: \"$pm25\" } } },","{ $sort: { moyenne_pm25: -1 } }","]);"],x:["{ $sort: { moyenne_pm25: 1 } }","{ $order: { moyenne_pm25: -1 } }"],e:"$sort: -1 = décroissant, 1 = croissant."},
 {q:"Partie 4.3 – Garde les mesures où pm25 > 40, puis groupe par ville avec la moyenne.",b:["db.mesures.aggregate([","{ $match: { pm25: { $gt: 40 } } },","{ $group: { _id: \"$ville\", moyenne_pm25: { $avg: \"$pm25\" } } }","]);"],x:["{ $group: { pm25: { $gt: 40 } } }","{ $filter: { pm25: 40 } }"],e:"$match filtre avant $group : moins de documents à regrouper."},
 {q:"Partie 4.4 – Pipeline complet : ozone ≥ 20, groupe par ville, maximum de pm25, tri décroissant.",b:["db.mesures.aggregate([","{ $match: { ozone: { $gte: 20 } } },","{ $group: { _id: \"$ville\", max_pm25: { $max: \"$pm25\" } } },","{ $sort: { max_pm25: -1 } }","]);"],x:["{ $sort: { max_pm25: 1 } }","{ $group: { _id: \"$ozone\", max_pm25: { $max: \"$pm25\" } } }"],e:"L’ordre des étages compte : $match, $group, puis $sort."},
-{q:"Quel accumulateur de $group calcule la plus grande valeur d’un champ ?",o:["$avg","$max","$sum","$first"],a:1,e:"$max renvoie la plus grande valeur du groupe ; $avg la moyenne, $sum la somme."}
-]}
+{q:"Quel accumulateur de $group calcule la plus grande valeur d’un champ ?",o:["$avg","$max","$sum","$first"],a:1,e:"$max renvoie la plus grande valeur du groupe ; $avg la moyenne, $sum la somme."},
+{q:"Quel accumulateur de $group calcule une moyenne ?",o:["$sum","$max","$avg","$count"],a:2,e:"$avg calcule la moyenne des valeurs numériques du groupe.",co:1,cv:2},
+{q:"À quel moment $sort intervient-il dans un pipeline ?",o:["À l’étape où il est placé, sur les documents de l’étape précédente","Toujours en premier","Toujours en dernier","Avant la lecture de la collection"],a:0,e:"Les étages s’enchaînent dans l’ordre du tableau ; $sort trie les documents reçus à cet endroit.",co:1,cv:2}]}
 ];
-var P={done:[],xp:0,streak:0,last:"",best:0,wr:{}},S=null,DB=null,A=document.getElementById("app");
+var P={done:[],xp:0,streak:0,last:"",best:0,wr:{},seen:{}},S=null,DB=null,A=document.getElementById("app");
 try{var s0=localStorage.getItem("cassduo");if(s0)P=JSON.parse(s0)}catch(e){}
-if(!P||typeof P!="object")P={};P.done=Array.isArray(P.done)?P.done:[];P.xp=+P.xp||0;P.streak=+P.streak||0;P.best=+P.best||0;P.last=P.last||"";P.wr=P.wr&&typeof P.wr=="object"?P.wr:{};
+if(!P||typeof P!="object")P={};P.done=Array.isArray(P.done)?P.done:[];P.xp=+P.xp||0;P.streak=+P.streak||0;P.best=+P.best||0;P.last=P.last||"";P.wr=P.wr&&typeof P.wr=="object"?P.wr:{};P.seen=P.seen&&typeof P.seen=="object"&&!Array.isArray(P.seen)?P.seen:{};
 function save(){P.done=L.map(function(_,i){return !!P.done[i]});try{localStorage.setItem("cassduo",JSON.stringify(P))}catch(e){}if(DB)DB.set(JSON.parse(JSON.stringify(P))).catch(function(){})}
-function cloud(){try{if(!window.claude||!claude.use)return;Promise.all([claude.use("db"),claude.use("user")]).then(function(r){if(!r[0]||!r[1])return;return r[1].id().then(function(id){var d=r[0].doc("data/users/"+id+"/progress");return d.get().then(function(sn){var c=sn&&sn.exists?sn.data():null;if(c){var m=(c.done||[]).map(function(v,i){return v||!!P.done[i]});L.forEach(function(_,i){m[i]=!!(m[i]||P.done[i])});P.done=m;if((c.xp||0)>P.xp){P.xp=c.xp;P.streak=c.streak||0;P.last=c.last||""}P.best=Math.max(P.best||0,c.best||0);P.wr=Object.assign({},c.wr||{},P.wr||{})}DB=d;save();if(!S)home()})})}).catch(function(){})}catch(e){}}
+function cloud(){try{if(!window.claude||!claude.use)return;Promise.all([claude.use("db"),claude.use("user")]).then(function(r){if(!r[0]||!r[1])return;return r[1].id().then(function(id){var d=r[0].doc("data/users/"+id+"/progress");return d.get().then(function(sn){var c=sn&&sn.exists?sn.data():null;if(c){var m=(c.done||[]).map(function(v,i){return v||!!P.done[i]});L.forEach(function(_,i){m[i]=!!(m[i]||P.done[i])});P.done=m;if((c.xp||0)>P.xp){P.xp=c.xp;P.streak=c.streak||0;P.last=c.last||""}P.best=Math.max(P.best||0,c.best||0);P.wr=Object.assign({},c.wr||{},P.wr||{});mergeSeen(c.seen)}DB=d;save();if(!S)home()})})}).catch(function(){})}catch(e){}}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function nz(s){return s.toLowerCase().replace(/[“”"]/g,"'").replace(/\s+/g,"").replace(/;+$/,"")}
+function nzLoose(s){var x=String(s).toLowerCase().replace(/[“”"’]/g,"'").replace(/[.,;:!?«»](?=\s|$)/g,"");x=x.replace(/\s+/g,"").replace(/;+$/,"");if(x.normalize)x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"");return x}
 function ans(e){return e.b?e.b.join(" ").replace(/ ;/g,";").replace(/ \);/g,");").replace(/\( /g,"(").replace(/\) \)/g,"))"):e.t?[].concat(e.t)[0].replace(/ ;/g,";").replace(/ \);/g,");").replace(/\( /g,"(").replace(/\) \)/g,"))"):""}
 function allDone(){return L.every(function(_,i){return P.done[i]})}
 var TR=[{k:"cassandra",n:"Cassandra · TP3"},{k:"mongo",n:"Documents · MongoDB"}];
 function lc(l){return l.c||"cassandra"}
 function trackDone(k){for(var i=0;i<L.length;i++)if(lc(L[i])==k&&!P.done[i])return false;return true}
+function mergeSeen(src){if(!src||typeof src!="object"||Array.isArray(src))return;for(var k in src){var i=+k;if(i>=0&&i<L.length&&i%1===0&&typeof src[k]=="number"&&src[k]%1===0&&src[k]>=0&&src[k]<1e6)P.seen[i]=Math.max(P.seen[i]||0,src[k])}}
 var D={
 database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
 table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
@@ -361,17 +416,36 @@ check:'<path d="M20 6L9 17l-5-5"/>',
 refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
 copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'};
 function I(n,z,f){return '<svg class="ic'+(f?" f":"")+'" width="'+z+'" height="'+z+'" style="width:'+z/16+'rem;height:'+z/16+'rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+D[n]+'</svg>'}
-L.forEach(function(l,i){l.ex.forEach(function(e,k){e.id=i+"-"+k})});P.wr=P.wr||{};
+L.forEach(function(l,i){l.ex.forEach(function(e,k){e.id=i+"-"+k});l.nv=l.ex.reduce(function(v,e){return e.co&&(e.cv||1)>v?(e.cv||1):v},0)});P.wr=P.wr||{};
 function nWr(){return Object.keys(P.wr).length}
+function fmtEx(e,k){
+if(!k)return e;
+if(k=="t"){
+if(e.t!=null)return e;
+if(e.o!=null)return {id:e.id,q:e.q,e:e.e,t:e.o[e.a],co:e.co,cv:e.cv,nosp:1,fromQcm:1};
+return {id:e.id,q:e.q,e:e.e,t:ans(e),co:e.co,cv:e.cv};
+}
+if(e.b!=null)return e;
+var src=e.o!=null?e.o[e.a]:ans(e),b=src.split(/\s+/).filter(function(t){return t}),x=[];
+if(e.o!=null){e.o.forEach(function(o,i){if(i==e.a)return;o.split(/\s+/).forEach(function(t){if(t&&b.indexOf(t)<0&&x.indexOf(t)<0)x.push(t)})})}
+else{var li=parseInt(e.id);(L[li]?L[li].ex:[]).forEach(function(o){if(o===e||o.o!=null)return;var a=ans(o);if(!a)return;a.split(/\s+/).forEach(function(t){if(t&&b.indexOf(t)<0&&x.indexOf(t)<0)x.push(t)})})}
+var out={id:e.id,q:e.q,e:e.e,b:b,x:x.slice(0,6),co:e.co,cv:e.cv};
+if(e.o!=null)out.nosp=1;
+return out}
 function home(){
-S=null;var nd=0,nx=-1,i;for(i=0;i<L.length;i++){if(P.done[i])nd++;else if(nx<0)nx=i}
+S=null;var nd=0,nx=-1,rv=-1,i;for(i=0;i<L.length;i++){if(P.done[i])nd++;else if(nx<0)nx=i;if(rv<0&&P.done[i]&&L[i].nv>(P.seen[i]||0))rv=i}
 var h='<div class="hd"><div class="hl"><span class="c" style="color:var(--o)">'+I("flame",22,1)+P.streak+'</span><span class="c" style="color:#e6b400">'+I("star",22,1)+P.xp+' XP</span></div><button class="x" onclick="openSettings()" aria-label="Paramètres">'+I("gear",26)+'</button></div><div class="ttl"><h1>EcoTrack · NoSQL</h1><p>Entraîne-toi sur le TP3 Cassandra, le cours Documents et le TP4 MongoDB, leçon par leçon.</p></div>'
-+'<div class="hero"><div><small>'+(nx<0?"Parcours terminé":"Prochaine leçon")+'</small><b>'+(nx<0?"Tout est validé":(nx+1)+". "+L[nx].n)+'</b><div class="gp"><i style="width:'+(nd/L.length*100)+'%"></i></div><small>'+nd+" / "+L.length+' leçons</small></div>'+(nx<0?"":'<button onclick="start('+nx+')">Continuer</button>')+'</div>';
++'<div class="hero"><div><small>'+(nx>=0?"Prochaine leçon":rv>=0?"Mise à jour":"Parcours terminé")+'</small><b>'+(nx>=0?(nx+1)+". "+L[nx].n:rv>=0?(rv+1)+". "+L[rv].n:"Tout est validé")+'</b><div class="gp"><i style="width:'+(nd/L.length*100)+'%"></i></div><small>'+nd+" / "+L.length+' leçons'+(nx<0&&rv>=0?" · "+L.filter(function(l,i){return P.done[i]&&l.nv>(P.seen[i]||0)}).length+" à refaire":"")+'</small></div>'+(nx>=0?'<button onclick="start('+nx+')">Continuer</button>':rv>=0?'<button onclick="start('+rv+')">Refaire</button>':"")+'</div>';
+h+='<div class="fmtbar"><span>Format des leçons</span><div class="fmtseg" role="radiogroup" aria-label="Format des leçons">'
++'<button role="radio" aria-checked="'+(UI.fmt=="")+'" class="'+(UI.fmt==""?"on":"")+'" onclick="setFmtHome(\'\')">Normal</button>'
++'<button role="radio" aria-checked="'+(UI.fmt=="t")+'" class="'+(UI.fmt=="t"?"on":"")+'" onclick="setFmtHome(\'t\')">Écrit</button>'
++'<button role="radio" aria-checked="'+(UI.fmt=="b")+'" class="'+(UI.fmt=="b"?"on":"")+'" onclick="setFmtHome(\'b\')">Blocs</button>'
++'</div></div>';
 TR.forEach(function(t){var ids=[],j;for(j=0;j<L.length;j++)if(lc(L[j])==t.k)ids.push(j);
-var dn=0;ids.forEach(function(k){if(P.done[k])dn++});var nt=-1;for(j=0;j<ids.length;j++){if(!P.done[ids[j]]){nt=ids[j];break}}
-h+='<div class="path"><div class="trk"><b>'+t.n+'</b><small>'+dn+" / "+ids.length+' leçons</small></div>';
-ids.forEach(function(k,pos){var d=P.done[k],lk=pos>0&&!P.done[ids[pos-1]]&&!d,off=Math.round(Math.sin(pos*1.2)*58);
-h+='<div class="w" style="transform:translateX('+off+'px)">'+(k==nt?'<div class="go">Commence</div>':"")+'<button class="node '+(d?"done":lk?"lock":k==nt?"cur":"")+'" '+(lk?"disabled":'onclick="start('+k+')"')+' aria-label="'+esc(L[k].n)+'">'+I(lk?"lock":d?"check":L[k].ic,34)+'</button><div class="lbl">'+(k+1)+". "+esc(L[k].n)+'</div></div>'});
+var dn=0,upd=0;ids.forEach(function(k){if(P.done[k])dn++;if(P.done[k]&&L[k].nv>(P.seen[k]||0))upd++});var nt=-1;for(j=0;j<ids.length;j++){if(!P.done[ids[j]]){nt=ids[j];break}}
+h+='<div class="path"><div class="trk"><b>'+t.n+'</b><small>'+dn+" / "+ids.length+' leçons'+(upd?' · <span class="up">'+upd+' à refaire</span>':'')+'</small></div>';
+ids.forEach(function(k,pos){var d=P.done[k],nv=d&&L[k].nv>(P.seen[k]||0),lk=!UI.free&&pos>0&&!P.done[ids[pos-1]]&&!d,off=Math.round(Math.sin(pos*1.2)*58);
+h+='<div class="w" style="transform:translateX('+off+'px)">'+(k==nt?'<div class="go">Commence</div>':"")+(nv?'<span class="nv" aria-hidden="true">Nouveau</span>':"")+'<button class="node '+(d?"done":lk?"lock":k==nt?"cur":"")+'" '+(lk?"disabled":'onclick="start('+k+')"')+' aria-label="'+esc(L[k].n)+(nv?", nouvelles questions à revoir":"")+'">'+I(lk?"lock":d?"check":L[k].ic,34)+'</button><div class="lbl">'+(k+1)+". "+esc(L[k].n)+'</div></div>'});
 h+='</div>'});
 h+='<div class="acts"><button class="act b" onclick="exam()">'+I("target",20)+'Examen blanc'+(P.best?" · record "+P.best+"/20":"")+'</button>'
 +(nWr()?'<button class="act o" onclick="exam(1)">'+I("refresh",20)+'Réviser mes erreurs ('+nWr()+')</button>':"")
@@ -379,28 +453,28 @@ h+='<div class="acts"><button class="act b" onclick="exam()">'+I("target",20)+'E
 +'<button class="act" '+(trackDone("mongo")?'onclick="script(1)"':"disabled")+'>'+I("file",20)+'Mon script MQL'+(trackDone("mongo")?"":" (à terminer)")+'</button>'
 +'<div class="badge">'+(DB?I("cloud",16)+"Progression synchronisée avec ton compte":LS?I("disk",16)+"Progression sauvegardée sur cet appareil":I("disk",16)+"Sauvegarde locale indisponible")+'</div>'+(DB?"":'<button class="lnk" onclick="openSettings()">Synchroniser entre appareils</button>')+'</div>'+socials();
 A.className="";A.innerHTML=h}
-function reset(){var b=document.getElementById("rs");if(b.dataset.s!="1"){b.dataset.s="1";b.lastChild.textContent="Sûr ? Appuie encore pour effacer";return}P={done:[],xp:0,streak:0,last:"",best:0,wr:{}};save();home()}
+function reset(){var b=document.getElementById("rs");if(b.dataset.s!="1"){b.dataset.s="1";b.lastChild.textContent="Sûr ? Appuie encore pour effacer";return}P={done:[],xp:0,streak:0,last:"",best:0,wr:{},seen:{}};save();home()}
 function script(c){var mg=c==1,o=(mg?"// EcoTrack · MongoDB — MQL (cours 4 et TP4)":"-- TP3 EcoTrack · Cassandra — CQL")+"\n\n";
 L.forEach(function(l,i){if(lc(l)!=(mg?"mongo":"cassandra"))return;o+=mg?"// "+l.n+"\n":"-- "+(i<11?"Étape "+[1,2,2,3,3,3,4,5,6,7,8][i]:"Cours")+" : "+l.n+"\n";l.ex.forEach(function(e){var a=ans(e);if(a&&!(mg&&/^[{\[]/.test(a)))o+=a+(mg&&e.t&&!/;$/.test(a)?";":"")+"\n"});o+="\n"});
 A.innerHTML='<div class="top"><button class="x" onclick="home()" aria-label="Retour">'+I("x",26)+'</button><h2 style="margin:0">'+(mg?"Mon script MQL":"Mon script CQL")+'</h2></div><main><textarea id="sc" readonly style="min-height:60vh">'+esc(o)+'</textarea><button class="btn" style="margin-top:14px" onclick="var t=document.getElementById(\'sc\');t.select();try{document.execCommand(\'copy\');this.textContent=\'Copié\'}catch(e){}">Copier le script</button></main>'}
-function start(i){S={li:i,q:L[i].ex.map(function(_,k){return k}),pos:0,hearts:5,xp:0,ok:0,total:L[i].ex.length,sel:null,placed:[],bank:null,st:"ask",txt:"",hint:false,spHide:true,fresh:true};show()}
+function start(i){var ex=L[i].ex.map(function(e){return fmtEx(e,UI.fmt)}),q=[],r=[];ex.forEach(function(e,k){(e.co?q:r).push(k)});S={li:i,fmt:UI.fmt,ex:ex,q:q.concat(r),pos:0,hearts:5,xp:0,ok:0,total:ex.length,sel:null,placed:[],bank:null,st:"ask",txt:"",hint:false,spHide:true,skipped:false,fresh:true};show()}
 function cur(){return (S.ex||L[S.li].ex)[S.q[S.pos]]}
-function exam(rev){var pool=[];L.forEach(function(l){l.ex.forEach(function(e){if(!rev||P.wr[e.id])pool.push(e)})});var ex=shuf(pool).slice(0,20);if(!ex.length)return;S={li:-1,exam:true,rev:!!rev,ex:ex,q:ex.map(function(_,k){return k}),pos:0,hearts:99,xp:0,ok:0,total:ex.length,sel:null,placed:[],bank:null,st:"ask",txt:"",hint:false,spHide:true,miss:[],fresh:true};show()}
+function exam(rev){var pool=[];L.forEach(function(l){l.ex.forEach(function(e){if(!rev||P.wr[e.id])pool.push(e)})});var ex=shuf(pool).slice(0,20);if(!ex.length)return;S={li:-1,exam:true,rev:!!rev,ex:ex,q:ex.map(function(_,k){return k}),pos:0,hearts:99,xp:0,ok:0,total:ex.length,sel:null,placed:[],bank:null,st:"ask",txt:"",hint:false,spHide:true,skipped:false,miss:[],fresh:true};show()}
 function show(){
 if(S.pos>=S.q.length)return finish();
 A.className=(S.fresh?"fresh ":"")+(S.fbk?"fb":"");S.fresh=false;S.fbk=false;
-var ex=cur(),done=S.st=="done",h='<div class="top"><button class="x" onclick="home()" aria-label="Quitter">'+I("x",26)+'</button><div class="bar"><i style="width:'+(S.exam?S.pos:S.ok)/S.total*100+'%"></i></div><div class="hearts">'+(S.exam?I("target",20)+(S.pos+1)+"/"+S.total:I("heart",20,1)+S.hearts)+'</div></div><main><h2>'+esc(ex.q)+'</h2>'+spCard(ex);
+var ex=cur(),done=S.st=="done",mt=S.fmt?'<div class="mtag">'+(S.fmt=="t"?"100 % écrit":"100 % blocs")+'</div>':"",h='<div class="top"><button class="x" onclick="home()" aria-label="Quitter">'+I("x",26)+'</button><div class="bar"><i style="width:'+(S.exam?S.pos:S.ok)/S.total*100+'%"></i></div><div class="hearts">'+(S.exam?I("target",20)+(S.pos+1)+"/"+S.total:I("heart",20,1)+S.hearts)+'</div></div><main>'+mt+'<h2>'+esc(ex.q)+'</h2>'+spCard(ex);
 if(ex.o){if(!S.ord)S.ord=shuf(ex.o.map(function(_,i){return i}));h+=S.ord.map(function(oi,i){var o=ex.o[oi],c="opt";if(done){if(oi==ex.a)c+=" ok";else if(i==S.sel)c+=" no"}else if(i==S.sel)c+=" sel";return '<button class="'+c+'" onclick="pick('+i+')">'+esc(o)+'</button>'}).join("")}
-else if(ex.t){h+='<textarea id="ti" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Écris ta requête…" class="'+(done?(S.good?"ok":"no"):"")+'" '+(done?"readonly":"")+' oninput="S.txt=this.value;document.getElementById(\'go\').disabled=!this.value.trim()">'+esc(S.txt)+'</textarea>';
+else if(ex.t){h+='<textarea id="ti" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="'+(ex.fromQcm?"Écris la bonne réponse…":"Écris ta requête…")+'" class="'+(done?(S.good?"ok":"no"):"")+'" '+(done?"readonly":"")+' oninput="S.txt=this.value;document.getElementById(\'go\').disabled=!this.value.trim()">'+esc(S.txt)+'</textarea>';
 if(!done&&!S.exam)h+='<button class="hint" onclick="S.hint=true;show()">'+I("bulb",16)+'Indice</button>'+(S.hint?'<div style="color:var(--mut);margin-top:6px">Commence par : <code>'+esc(ans(ex).split(" ").slice(0,3).join(" "))+'…</code></div>':"")}
 else{if(!S.bank)S.bank=shuf(ex.b.concat(ex.x||[]).map(function(t,i){return {t:t,id:i}}));
 h+='<div class="ans'+(done&&!S.good?" no":"")+'">'+S.placed.map(chip).join("")+'</div><div class="bank">'+S.bank.map(function(b){return S.placed.indexOf(b.id)>=0?'<span class="chip used">'+esc(b.t)+'</span>':chip(b.id)}).join("")+'</div>'+(done?"":'<div class="dh">Touche ou glisse les blocs pour les placer et les réordonner.</div>')}
 h+='</main>';
 var can=ex.o?S.sel!==null:ex.t?S.txt.trim().length>0:S.placed.length>0;
-if(!done)h+='<div class="foot"><button id="go" class="btn" '+(can?"":"disabled")+' onclick="check()">Vérifier</button></div>';
-else h+='<div class="foot '+(S.good?"ok":"bad")+'"><div class="fb"><b>'+I(S.good?"check":"x",22)+(S.good?"Bravo !":"Pas tout à fait…")+'</b>'+(S.good?"":ex.o?"Bonne réponse : "+esc(ex.o[ex.a])+"<br>":"Bonne réponse : <code>"+esc(ans(ex))+"</code><br>")+esc(ex.e)+'</div><button class="btn" onclick="next()">Continuer</button></div>';
+if(!done)h+='<div class="foot"><div class="two"><button id="go" class="btn" '+(can?"":"disabled")+' onclick="check()">Vérifier</button><button class="btn skipbtn" onclick="skip()">SKIP</button></div></div>';
+else h+='<div class="foot '+(S.good?"ok":S.skipped?"":"bad")+'"><div class="fb"><b>'+I(S.good?"check":S.skipped?"next":"x",22)+(S.good?"Bravo !":S.skipped?"Question passée · 0 point":"Pas tout à fait…")+'</b>'+(S.good?"":ex.o?"Bonne réponse : "+esc(ex.o[ex.a])+"<br>":"Bonne réponse : <code>"+esc(ans(ex))+"</code><br>")+esc(ex.e)+'</div><button class="btn" onclick="next()">Continuer</button></div>';
 A.innerHTML=h;if(S.fid!=null){var fe=A.querySelector('.ans .chip[data-id="'+S.fid+'"]');if(fe)fe.focus();S.fid=null}}
-D.chev='<path d="M6 9l6 6 6-6"/>';D.chevu='<path d="M18 15l-6-6-6 6"/>';
+D.next='<path d="M5 12h14M13 6l6 6-6 6"/>';D.chev='<path d="M6 9l6 6 6-6"/>';D.chevu='<path d="M18 15l-6-6-6 6"/>';
 D.gear='<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>';
 D.chevl='<path d="M15 18l-6-6 6-6"/>';
 D.upload='<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>';
@@ -408,25 +482,29 @@ D.key='<circle cx="8" cy="15" r="5"/><path d="M12 11l9-9M17 6l3 3M15 8l2 2"/>';
 D.instagram='<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/>';
 D.github='<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>';
 D.linkedin='<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>';
-var VERSION=11;
+var VERSION=15;
 var LS=(function(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true}catch(e){return false}})();
-var UI={size:100};
-try{var u0=JSON.parse(localStorage.getItem("cassduo_ui"));if(u0&&[90,100,115,130].indexOf(u0.size)>=0)UI.size=u0.size}catch(e){}
+var UI={size:100,free:false,fmt:""};
+try{var u0=JSON.parse(localStorage.getItem("cassduo_ui"));if(u0){if([90,100,115,130].indexOf(u0.size)>=0)UI.size=u0.size;UI.free=!!u0.free;UI.fmt=u0.fmt=="t"||u0.fmt=="b"?u0.fmt:""}}catch(e){}
 function applyUI(){document.documentElement.style.fontSize=UI.size+"%"}
-function setSize(n){UI.size=n;applyUI();try{localStorage.setItem("cassduo_ui",JSON.stringify(UI))}catch(e){}settings()}
+function saveUI(){try{localStorage.setItem("cassduo_ui",JSON.stringify(UI))}catch(e){}}
+function setSize(n){UI.size=n;applyUI();saveUI();settings()}
+function setFree(v){UI.free=!!v;saveUI();settings()}
+function setFmt(f){UI.fmt=f;saveUI();settings()}
+function setFmtHome(f){UI.fmt=f;saveUI();home()}
 var CODE=null,MSG=null,IV="";
 function hs(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
-function makeCode(){var o={v:1,d:L.map(function(_,i){return P.done[i]?"1":"0"}).join(""),x:P.xp,s:P.streak,l:P.last||"",b:P.best||0,w:Object.keys(P.wr)};var b=btoa(JSON.stringify(o)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return "ECO1."+b+"."+hs(b)}
+function makeCode(){var o={v:1,d:L.map(function(_,i){return P.done[i]?"1":"0"}).join(""),x:P.xp,s:P.streak,l:P.last||"",b:P.best||0,w:Object.keys(P.wr),n:P.seen||{}};var b=btoa(JSON.stringify(o)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return "ECO1."+b+"."+hs(b)}
 function parseCode(c){c=(c||"").replace(/\s+/g,"");var p=c.split(".");if(p.length!=3||p[0]!="ECO1"||hs(p[1])!==p[2])return null;var o;
 try{var b=p[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";o=JSON.parse(atob(b))}catch(e){return null}
 var n=function(v){return typeof v=="number"&&isFinite(v)&&v>=0&&v<1e7};
-if(!o||o.v!==1||typeof o.d!="string"||!/^[01]+$/.test(o.d)||o.d.length>64||!n(o.x)||!n(o.s)||!n(o.b)||typeof o.l!="string"||o.l.length>40||!Array.isArray(o.w)||o.w.length>500)return null;
+if(!o||o.v!==1||typeof o.d!="string"||!/^[01]+$/.test(o.d)||o.d.length>64||!n(o.x)||!n(o.s)||!n(o.b)||typeof o.l!="string"||o.l.length>40||!Array.isArray(o.w)||o.w.length>500||(o.n!=null&&(typeof o.n!="object"||Array.isArray(o.n)||Object.keys(o.n).length>64)))return null;
 o.w=o.w.filter(function(k){return typeof k=="string"&&/^\d{1,2}-\d{1,3}$/.test(k)});return o}
 function mergeCode(o){var i,k,ids={};L.forEach(function(l,li){l.ex.forEach(function(e){ids[e.id]=1})});
 for(i=0;i<L.length&&i<o.d.length;i++)if(o.d[i]=="1")P.done[i]=true;
 P.xp=Math.max(P.xp,o.x);P.best=Math.max(P.best||0,o.b);
 var a=Date.parse(o.l)||0,c=Date.parse(P.last)||0;if(a>c){P.last=o.l;P.streak=o.s}else if(a===c)P.streak=Math.max(P.streak,o.s);
-o.w.forEach(function(k){if(ids[k])P.wr[k]=1});save()}
+o.w.forEach(function(k){if(ids[k])P.wr[k]=1});mergeSeen(o.n);save()}
 function openSettings(){CODE=null;MSG=null;IV="";settings()}
 function showCode(){CODE=makeCode();MSG=null;settings()}
 function copyCode(){var done=function(ok){MSG=ok?{ok:1,t:"Code copié. Colle-le dans Paramètres › Importer sur ton autre appareil."}:{ok:0,t:"Copie impossible : sélectionne le code et copie-le à la main."};settings()};
@@ -439,6 +517,12 @@ var sizes=[[90,"Petite"],[100,"Normale"],[115,"Grande"],[130,"Très grande"]];
 var h='<div class="top"><button class="x" onclick="home()" aria-label="Retour">'+I("chevl",26)+'</button><h2 style="margin:0">Paramètres</h2></div><main>'
 +'<div class="sec">Affichage</div><div class="card"><div class="row"><b>Taille d’affichage</b><small>Agrandis ou réduis le texte et les boutons.</small></div><div class="sizes" role="radiogroup" aria-label="Taille d’affichage">'
 +sizes.map(function(z){var on=UI.size==z[0];return '<button class="sz'+(on?" on":"")+'" role="radio" aria-checked="'+on+'" onclick="setSize('+z[0]+')"><span style="font-size:'+(z[0]/UI.size*1.4)+'rem;font-weight:900">Aa</span><small>'+z[1]+'</small></button>'}).join("")+'</div></div>'
++'<div class="sec">Entraînement</div><div class="card"><div class="row"><b>Mode libre</b><small>Débloque toutes les leçons, même celles situées après une leçon non validée.</small></div><button class="act" role="switch" aria-checked="'+!!UI.free+'" onclick="setFree('+(UI.free?"false":"true")+')">'+I(UI.free?"check":"lock",20)+(UI.free?"Mode libre activé":"Activer le mode libre")+'</button></div>'
++'<div class="sec">Format des leçons</div><div class="card"><div class="row"><b>Format des réponses</b><small>Choisis comment répondre aux questions des leçons. L’examen blanc et la révision gardent le format normal.</small></div><div role="radiogroup" aria-label="Format des leçons">'
++'<button class="act'+(UI.fmt==""?" on":"")+'" role="radio" aria-checked="'+(UI.fmt=="")+'" onclick="setFmt(\'\')">'+I(UI.fmt==""?"check":"layers",20)+'Format normal</button>'
++'<button class="act'+(UI.fmt=="t"?" on":"")+'" style="margin-top:.625rem" role="radio" aria-checked="'+(UI.fmt=="t")+'" onclick="setFmt(\'t\')">'+I(UI.fmt=="t"?"check":"pencil",20)+'100 % écrit</button>'
++'<button class="act'+(UI.fmt=="b"?" on":"")+'" style="margin-top:.625rem" role="radio" aria-checked="'+(UI.fmt=="b")+'" onclick="setFmt(\'b\')">'+I(UI.fmt=="b"?"check":"layers",20)+'100 % blocs</button>'
++'</div></div>'
 +'<div class="sec">Sauvegarde et appareils</div><div class="card"><div class="row"><b>Retrouver ma progression ailleurs</b><small>'+(DB?"Ton compte claude.ai synchronise déjà ta progression. Tu peux aussi utiliser un code.":"Génère un code, puis importe-le sur ton autre appareil. Rien n’est envoyé sur Internet.")+'</small></div>'
 +'<button class="act" onclick="showCode()">'+I("key",20)+'Générer mon code</button>'
 +(CODE?'<textarea id="cd" readonly rows="4" style="margin-top:.75rem;min-height:5.5rem" aria-label="Mon code de sauvegarde">'+esc(CODE)+'</textarea><button class="act" style="margin-top:.75rem" onclick="copyCode()">'+I("copy",20)+'Copier le code</button>':"")
@@ -477,7 +561,7 @@ null,
 '<b>Partie 3 – Opérateurs obligatoires</b> : <code>$gt</code>, <code>$lt</code>, <code>$and</code>, <code>$or</code>, <code>$in</code>, <code>$regex</code>, <code>$push</code>, <code>$set</code>, <code>$unset</code>, <code>$inc</code>, <code>$pull</code>.<ul><li>Comparaisons : pm25 &gt; 45, ozone ≤ 22.</li><li>Logique : <code>$and</code>, <code>$or</code>, <code>$in</code>.</li><li>Texte : <code>$regex</code>.</li><li>Tableaux : <code>$size</code>, <code>$push</code>, <code>$pull</code>.</li></ul>',
 '<b>Partie 4 – Agrégations</b> : pipeline <code>aggregate</code>.<ol><li><code>$group</code> par ville et <code>$avg</code> du pm25.</li><li><code>$sort</code> décroissant sur la moyenne.</li><li><code>$match</code> pm25 &gt; 40 puis <code>$group</code>.</li><li>Pipeline complet : <code>$match</code> ozone ≥ 20, <code>$group</code> par ville, <code>$max</code> de pm25, <code>$sort</code> décroissant.</li></ol>'];
 L.forEach(function(l,i){l.sp=SP[i]});
-function spCard(ex){var sp=ex.o?null:L[parseInt(ex.id)].sp;if(!sp)return "";return '<div class="sp"><button class="spt" onclick="S.spHide=!S.spHide;show()">'+I("file",16)+'<span style="flex:1">Énoncé du TP</span>'+I(S.spHide?"chev":"chevu",18)+'</button>'+(S.spHide?"":'<div class="spb">'+sp+'</div>')+'</div>'}
+function spCard(ex){if(ex.nosp)return "";var sp=ex.o?null:L[parseInt(ex.id)].sp;if(!sp)return "";return '<div class="sp"><button class="spt" onclick="S.spHide=!S.spHide;show()">'+I("file",16)+'<span style="flex:1">Énoncé du TP</span>'+I(S.spHide?"chev":"chevu",18)+'</button>'+(S.spHide?"":'<div class="spb">'+sp+'</div>')+'</div>'}
 function chip(id){var b=S.bank.filter(function(x){return x.id==id})[0];return '<button class="chip" data-id="'+id+'" onclick="pick('+id+')">'+esc(b.t)+'</button>'}
 var SUP=false;
 function pick(i){if(SUP||S.st!="ask")return;var ex=cur();
@@ -485,19 +569,20 @@ if(ex.o)S.sel=i;else{var k=S.placed.indexOf(i);if(k>=0)S.placed.splice(k,1);else
 show()}
 function check(){var ex=cur(),g;
 if(ex.o)g=S.ord[S.sel]==ex.a;
-else if(ex.t)g=[].concat(ex.t).some(function(t){var w=t.match(/^(.*\sWHERE\s)(.*?)\s+AND\s+(.*?)(;?)$/i);return nz(t)===nz(S.txt)||(w&&nz(w[1]+w[3]+" AND "+w[2]+w[4])===nz(S.txt))});
+else if(ex.t)g=[].concat(ex.t).some(function(t){var w=t.match(/^(.*\sWHERE\s)(.*?)\s+AND\s+(.*?)(;?)$/i),c=ex.fromQcm?nzLoose:nz;return c(t)===c(S.txt)||(w&&c(w[1]+w[3]+" AND "+w[2]+w[4])===c(S.txt))});
 else g=S.placed.map(function(id){return S.bank.filter(function(x){return x.id==id})[0].t}).join(" ")===ex.b.join(" ");
-S.good=g;S.st="done";
+S.skipped=false;S.good=g;S.st="done";
 if(g){S.ok++;S.xp+=ex.t?15:10;delete P.wr[ex.id]}else{S.hearts--;P.wr[ex.id]=1;if(S.exam)S.miss.push(ex.q);else S.q.push(S.q[S.pos])}
 save();S.fbk=true;show()}
+function skip(){if(!S||S.st!="ask")return;var ex=cur();S.good=false;S.skipped=true;S.st="done";P.wr[ex.id]=1;if(S.exam)S.miss.push(ex.q);save();S.fbk=true;show()}
 function next(){
 if(!S.exam&&!S.good&&S.hearts<=0){A.innerHTML='<div class="end"><div class="big" style="color:var(--r)">'+I("heartx",56)+'</div><h2>Plus de cœurs !</h2><p>Relis les explications et réessaie.</p><button class="btn" onclick="start('+S.li+')">Recommencer</button><button class="sm" onclick="home()">Retour</button></div>';return}
-S.pos++;S.sel=null;S.ord=null;S.placed=[];S.bank=null;S.st="ask";S.txt="";S.hint=false;S.fresh=true;show()}
+S.pos++;S.sel=null;S.ord=null;S.placed=[];S.bank=null;S.st="ask";S.txt="";S.hint=false;S.skipped=false;S.fresh=true;show()}
 function finish(){
 if(S.exam){var sc=Math.round(S.ok/S.total*200)/10,rec=false;if(!S.rev){rec=sc>(P.best||0);P.best=Math.max(P.best||0,sc)}save();
 A.innerHTML='<div class="end"><div class="big" style="color:'+(sc>=18?"#e6b400":sc>=14?"var(--g)":"var(--o)")+'">'+I(sc>=18?"trophy":sc>=14?"award":"trend",56)+'</div><h2>'+(S.rev?S.ok+" / "+S.total+" corrigées":"Note : "+sc+" / 20")+'</h2><p>'+(S.rev?"Les questions réussies sortent de ta liste d’erreurs.":rec?"Nouveau record !":"Record : "+P.best+" / 20")+'</p>'+(S.miss.length?'<div style="text-align:left;margin:16px 0"><b>À revoir :</b><ul>'+S.miss.map(function(m){return '<li>'+esc(m)+'</li>'}).join("")+'</ul></div>':"")+'<button class="btn" onclick="exam('+(S.rev&&nWr()?1:"")+')">'+(S.rev?"Continuer la révision":"Refaire un examen")+'</button><button class="sm" onclick="home()">Retour</button></div>';return}
 var td=new Date().toDateString();if(P.last!=td){var y=new Date(Date.now()-864e5).toDateString();P.streak=P.last==y?P.streak+1:1;P.last=td}
-P.done[S.li]=true;P.xp+=S.xp;save();
+P.done[S.li]=true;P.xp+=S.xp;P.seen[S.li]=Math.max(P.seen[S.li]||0,L[S.li].nv||1);save();
 var last=allDone(),tk=trackDone(lc(L[S.li]));
 A.innerHTML='<div class="end"><div class="big" style="color:#e6b400">'+I(last||tk?"trophy":"award",56)+'</div><h2>'+(last?"Tout est terminé !":tk?"Parcours terminé !":"Leçon terminée !")+'</h2><p>'+esc(L[S.li].n)+' : validée.</p><div class="stats"><div class="stat"><small>XP</small>+'+S.xp+'</div><div class="stat"><small>Cœurs</small>'+S.hearts+'/5</div></div><button class="btn" onclick="home()">Continuer</button></div>'}
 /* Drag & drop (Pointer Events : souris, tactile, stylet) */

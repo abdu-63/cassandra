@@ -14,6 +14,7 @@ Le contrôle doit passer. Il vérifie la syntaxe du script inline, la structure 
 
 - Interface et explications en français, ton tutoyé.
 - Une seule forme de réponse par exercice : QCM (`o` + `a`), saisie (`t`) ou blocs (`b` + `x`).
+- Pour une question de cours, ajouter `co: 1` et `cv: <version>` : elle sera affichée en tête de la leçon, avant les exercices techniques.
 - Ajouter un exercice à la fin d'une leçon, ou une leçon à la fin de la liste `L` : les identifiants dépendent de la position et la progression sauvegardée en dépend.
 - Ne pas inventer une commande CQL ou MQL. En cas de doute, ouvrir une issue avec la question plutôt que de compléter au hasard.
 - Vérifier les réponses à la main dans le navigateur, en thème clair et sombre, sur mobile et au clavier.

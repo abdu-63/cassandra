@@ -46,11 +46,11 @@ Le fichier suit cet ordre. Les repères sont des extraits de code, pas des numé
 4. **Script inline**, dans cet ordre :
    - helpers CQL : `W`, `im`, `is`, `ie`, `U`, `SEL`, constantes `T1`–`T3`, `CM` ;
    - données : `var L=[…]` (leçons et exercices) ;
-   - état persistant `P`, `save()`, `cloud()` ;
-   - utilitaires : `esc`, `shuf`, `nz`, `ans`, `allDone`, `TR`, `lc`, `trackDone` ;
+   - état persistant `P`, `save()`, `cloud()`, fusion de `P.seen` ;
+   - utilitaires : `esc`, `shuf`, `nz`, `nzLoose`, `ans`, `allDone`, `TR`, `lc`, `trackDone`, `mergeSeen`, `fmtEx`, `setFmt`, `setFmtHome` ;
    - icônes SVG : objet `D`, fonction `I(name, size, filled)` ;
    - vues : `home()`, `show()`, `settings()`, `script(0|1)` ;
-   - moteur d'exercice : `start`, `cur`, `exam`, `pick`, `check`, `next`, `finish` ;
+   - moteur d'exercice : `start`, `cur`, `exam`, `pick`, `check`, `skip`, `next`, `finish` ;
    - code de sauvegarde : `makeCode`, `parseCode`, `mergeCode` ;
    - énoncés de TP : `var SP=[…]` puis `L.forEach(…)` qui attache `l.sp` ;
    - glisser-déposer : `DR`, `drBegin`, `drMove`, `drDrop` ;
@@ -69,9 +69,12 @@ Il n'y a pas de modules : les fonctions sont globales et appelées par des attri
   ic: "database",          // requis, clé de l'objet D
   c: "mongo",              // optionnel : parcours Documents ; absent = Cassandra
   ex: [ /* exercices */ ], // requis, au moins un
-  sp: "<b>Énoncé…</b>"     // ajouté au runtime depuis SP, pas dans L
+  sp: "<b>Énoncé…</b>",    // ajouté au runtime depuis SP, pas dans L
+  nv: 2                    // calculé au runtime depuis `co`/`cv`, pas dans L
 }
 ```
+
+`nv` est la version de contenu de la leçon : `max(cv)` de ses questions de cours. Il sert à afficher la pastille `Nouveau` et ne se stocke pas dans `L`.
 
 `sp` est un fragment HTML affiché dans un panneau repliable au-dessus de l'exercice. Il est défini dans le tableau `SP`, à la même position que la leçon. Chaque leçon qui contient un exercice de blocs ou de saisie doit avoir un énoncé : il porte les colonnes, les types et les valeurs que la question ne répète pas.
 
@@ -84,6 +87,8 @@ Champs communs :
 | `q` | oui | énoncé de la question |
 | `e` | oui | explication affichée après correction |
 | `id` | calculé | `lessonIndex-exerciseIndex`, ajouté au runtime |
+| `co` | non | `1` marque une question de cours, affichée avant les exercices techniques |
+| `cv` | non | version de contenu d'une question de cours, utilisée par la pastille `Nouveau` |
 
 Une seule forme de réponse par exercice :
 
@@ -95,8 +100,9 @@ Une seule forme de réponse par exercice :
 
 Règles de contenu :
 
-- **QCM** : varier la position de la bonne réponse. Les QCM du parcours Cassandra utilisent encore `a: 0`, ce qui est un défaut connu ; ne pas ajouter un nouveau QCM avec la réponse toujours en premier.
-- **Saisie** : `t` accepte plusieurs orthographes si nécessaire (par exemple `43.30` et `43.3`). La comparaison `nz()` ignore la casse, les espaces, les guillemets typographiques et les points-virgules finaux. Pour une clause `WHERE … AND …`, l'ordre des deux conditions peut être inversé.
+- **QCM** : varier la position de la bonne réponse. Les anciens QCM du parcours Cassandra gardent `a: 0` et les options sont mélangées au rendu ; les QCM ajoutés varient les positions. Ne pas ajouter un nouveau QCM avec la réponse toujours en premier.
+- **Questions de cours** : ajouter `co: 1` et `cv: <version>`. `start()` les place en tête de la leçon, avant les exercices techniques. `cv` permet de re-signaler une leçon déjà vue sans décaler les identifiants.
+- **Saisie** : `t` accepte plusieurs orthographes si nécessaire (par exemple `43.30` et `43.3`). La comparaison `nz()` ignore la casse, les espaces, les guillemets typographiques et les points-virgules finaux. Pour une clause `WHERE … AND …`, l'ordre des deux conditions peut être inversé. Les QCM convertis en saisie passent par `nzLoose()`, qui ignore aussi les accents et la ponctuation de phrase.
 - **Blocs** : `b` doit produire une requête valide une fois les jetons joints par une espace. Les jetons incluent leur ponctuation (`"mesures",`, `");"`). `x` contient des jetons crédibles mais faux ; ils sont mélangés aux bons dans la banque.
 - **Explication** : courte, factuelle, elle explique la règle CQL, la règle MQL ou la contrainte du TP. Pas de remplissage.
 
@@ -111,9 +117,11 @@ L.forEach(function(l,i){l.ex.forEach(function(e,k){e.id=i+"-"+k})});
 Conséquences :
 
 - `P.done` est indexé par **index de leçon** (0-based).
+- `P.seen` est indexé par **index de leçon** et stocke la version de contenu déjà vue (`2`, `3`…).
 - `P.wr` est indexé par **identifiant d'exercice** (`"3-2"`).
 - `spCard` retrouve l'énoncé avec `parseInt(ex.id)`, donc l'identifiant doit commencer par l'index de la leçon.
 - **Ajouter une leçon à la fin** est sûr. **Ajouter un exercice à la fin d'une leçon** est sûr. **Insérer au milieu** décale tous les identifiants suivants et invalide la progression existante.
+- Une question de cours ajoutée à la fin d'une leçon existante ne décale rien : elle est réordonnée au début par `start()`. Si la leçon était déjà vue, la pastille `Nouveau` revient grâce à `P.seen`.
 - `L` est découpé en deux parcours : `cassandra` (défaut) et `mongo` (`c: "mongo"`). Le déblocage est calculé par parcours, mais les identifiants restent globaux.
 - Si une insertion au milieu est indispensable : incrémenter `VERSION`, prévoir une migration de `P.done` et `P.wr`, ou assumer une remise à zéro. Documenter le choix.
 
@@ -132,7 +140,7 @@ Toute leçon ajoutée doit avoir une entrée `SP` au même index, même si elle 
 ### 6.1 État persistant `P`
 
 ```js
-P = { done: [], xp: 0, streak: 0, last: "", best: 0, wr: {} }
+P = { done: [], xp: 0, streak: 0, last: "", best: 0, wr: {}, seen: {} }
 ```
 
 | Champ | Sens |
@@ -143,24 +151,27 @@ P = { done: [], xp: 0, streak: 0, last: "", best: 0, wr: {} }
 | `last` | `Date.toDateString()` du dernier jour actif |
 | `best` | meilleure note d'examen sur 20 |
 | `wr` | map `exerciseId → 1` des exercices à revoir |
+| `seen` | map `lessonIndex → version de contenu vue` pour la pastille `Nouveau` |
 
 `save()` normalise `P.done` sur la longueur de `L`, écrit `localStorage["cassduo"]`, puis pousse vers le cloud si `DB` existe.
 
 ### 6.2 État de session `S`
 
-`S` décrit la session en cours : `li` (leçon), `exam`, `rev`, `ex`, `q`, `pos`, `hearts`, `xp`, `ok`, `total`, `sel`, `placed`, `bank`, `st`, `txt`, `hint`, `fresh`, `fbk`, `miss`, `spHide`, `fid`.
+`S` décrit la session en cours : `li` (leçon), `exam`, `rev`, `fmt`, `ex`, `q`, `pos`, `hearts`, `xp`, `ok`, `total`, `sel`, `placed`, `bank`, `st`, `txt`, `hint`, `fresh`, `fbk`, `miss`, `spHide`, `fid`, `skipped`.
 
 - `st` vaut `"ask"` ou `"done"`.
 - `placed` contient les identifiants de blocs placés, dans l'ordre.
 - `bank` est la liste mélangée `{t, id}` des blocs et intrus.
 - `fid` sert à restaurer le focus après un réordonnancement clavier.
+- `fmt` vaut `"t"` ou `"b"` quand une leçon est lancée en format converti ; l'examen et la révision restent en format normal.
+- `skipped` indique que la question a été passée : 0 point, sans retirer de cœur.
 
 ### 6.3 Clés de stockage
 
 | Clé | Portée | Contenu |
 | --- | --- | --- |
 | `cassduo` | locale | `P` sérialisé |
-| `cassduo_ui` | locale | `{ size: 90 \| 100 \| 115 \| 130 }` |
+| `cassduo_ui` | locale | `{ size: 90 \| 100 \| 115 \| 130, free: booléen, fmt: "" \| "t" \| "b" }` |
 | `data/users/<id>/progress` | cloud | copie de `P` via `window.claude` |
 | `__t` | locale | test de disponibilité de `localStorage`, supprimé aussitôt |
 
@@ -171,10 +182,10 @@ Ne pas renommer ces clés sans migration. `LS` mémorise si `localStorage` est u
 Format : `ECO1.<base64url(JSON)>.<djb2(base64)>`.
 
 ```js
-{ v: 1, d: "010…", x: 120, s: 3, l: "Mon Nov 08 2026", b: 16, w: [ "3-2" ] }
+{ v: 1, d: "010…", x: 120, s: 3, l: "Mon Nov 08 2026", b: 16, w: [ "3-2" ], n: { "0": 2 } }
 ```
 
-`parseCode` vérifie le préfixe, la longueur, les types, les bornes et les identifiants d'exercice. `mergeCode` fusionne sans régression : union des leçons validées, maximum pour l'XP et le record, maximum pour la série en cas de même date, union des erreurs.
+`parseCode` vérifie le préfixe, la longueur, les types, les bornes et les identifiants d'exercice. `n` est optionnel, mais s'il est présent il doit être un objet de moins de 64 clés. `mergeCode` fusionne sans régression : union des leçons validées, maximum pour l'XP et le record, maximum pour la série en cas de même date, union des erreurs, maximum pour `seen`.
 
 Le checksum djb2 détecte une corruption de copier-coller. **Ce n'est pas une sécurité.** Ne jamais s'en servir comme authentification.
 
@@ -230,8 +241,15 @@ Ne pas supposer que le cloud est disponible. Toute nouvelle fonctionnalité doit
 1. Choisir la leçon cible et ajouter l'exercice **à la fin** de `ex` pour ne pas décaler les identifiants.
 2. Choisir une seule forme : `o/a`, `t` ou `b/x`.
 3. Écrire un `q` autosuffisant et un `e` utile.
-4. Vérifier la réponse à la main, puis lancer `node scripts/verify.mjs`.
-5. Tester l'exercice dans le navigateur, en mode clair et sombre.
+4. Si c'est une question de cours, ajouter `co: 1` et `cv: <version>` : elle sera affichée avant les exercices techniques.
+5. Vérifier la réponse à la main, puis lancer `node scripts/verify.mjs`.
+6. Tester l'exercice dans le navigateur, en mode clair et sombre.
+
+### Ajouter une question de cours à une leçon existante
+
+1. Ajouter l'exercice **à la fin** de `ex`, avec `co: 1` et `cv` supérieur au `cv` précédent de la leçon (par exemple `3` après une première vague en `2`).
+2. `l.nv` est recalculé au chargement : la pastille `Nouveau` revient pour les personnes qui avaient déjà validé la leçon.
+3. Lancer `node scripts/verify.mjs` puis vérifier que la question apparaît bien en tête de session.
 
 ### Ajouter une leçon
 
@@ -281,6 +299,8 @@ L'application doit rester utilisable au clavier et sur mobile.
 - `Échap` annule un glisser en cours.
 - Les animations sont coupées par `prefers-reduced-motion`.
 - Les feedbacks de correction devraient être annoncés (`role="status"` ou `aria-live="polite"`) ; c'est une amélioration souhaitable.
+- La pastille `Nouveau` est `aria-hidden="true"` ; le libellé du bouton de leçon précise « nouvelles questions à revoir ».
+- Le mode libre est un `role="switch"` avec `aria-checked`.
 - Ne pas bloquer le zoom (`user-scalable=no` interdit).
 
 ## 10. Sécurité
@@ -288,7 +308,7 @@ L'application doit rester utilisable au clavier et sur mobile.
 Le modèle de menace est limité : application statique, pas de compte, pas de serveur applicatif.
 
 - Ne jamais injecter de HTML non échappé depuis une saisie utilisateur, un code importé ou une réponse de l'API cloud.
-- Le code `ECO1` est une donnée non fiable : il est parsé, borné et validé avant fusion. Ne pas retirer ces contrôles.
+- Le code `ECO1` est une donnée non fiable : il est parsé, borné et validé avant fusion. Ne pas retirer ces contrôles. Le champ `n` (`P.seen`) est borné à 64 clés et ses valeurs sont filtrées par `mergeSeen`.
 - Ne pas ajouter de secret, de clé API ou de token dans le fichier.
 - Ne pas ajouter de dépendance distante sans demande explicite.
 - Les liens externes conservent `rel="noopener noreferrer"`.
@@ -310,6 +330,7 @@ Le script vérifie :
 - les QCM : options non vides et index `a` dans les bornes ;
 - les saisies : variantes non vides ;
 - les blocs : `b` non vide, `x` valide, aucun jeton vide ;
+- les questions de cours : `co: 1`, QCM obligatoire, `cv` entier supérieur ou égal à 2 ;
 - la longueur de `SP` égale à celle de `L` ;
 - l'unicité des identifiants ;
 - des avertissements si tous les QCM ont `a: 0` ou si un `TODO` reste dans le fichier ;
@@ -334,6 +355,10 @@ Le script vérifie :
 13. La taille de texte 130 % ne casse pas la mise en page.
 14. À 320 px, aucun débordement horizontal.
 15. La réinitialisation demande bien deux appuis.
+16. Le bouton rouge SKIP, à droite du bouton principal, affiche la bonne réponse, n'ajoute pas d'XP et envoie la question dans la révision.
+17. Le format « 100 % écrit » et « 100 % blocs » s'applique aux questions des leçons, module par module, avec le même nombre de questions que le module. Les QCM sont convertis. L'examen et la révision restent en format normal. Le réglage se change depuis l'accueil et les paramètres.
+18. Le mode libre débloque toutes les leçons, survit au rechargement, et se désactive depuis les paramètres.
+19. Une leçon déjà validée affiche la pastille « Nouveau » après l'ajout d'une question de cours, puis la perd une fois refaite.
 
 ## 12. Skills du projet
 
@@ -361,7 +386,7 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 
 ## 13. Pièges connus et dette
 
-- **QCM anciens** : les 28 QCM du parcours Cassandra ont `a: 0`. Les 31 QCM du parcours Documents varient les positions ; les options sont mélangées au rendu.
+- **QCM anciens** : les anciens QCM du parcours Cassandra ont `a: 0`. Les QCM ajoutés, côté Cassandra comme côté Documents, varient les positions ; toutes les options sont mélangées au rendu.
 - **XP d'examen** : `check()` incrémente `S.xp`, mais `finish()` ne l'ajoute pas à `P.xp` pour un examen. Le total permanent ne bouge donc pas pendant un examen blanc.
 - **`ans()` et les variantes** : pour une saisie, `ans()` renvoie la première variante acceptée. L'indice affiché prend les trois premiers mots de cette variante. Ordonner les variantes en conséquence.
 - **`nz()` supprime tous les espaces** : `SELECT*FROM` passerait la comparaison. C'est tolérant et volontaire ; ne pas s'appuyer dessus pour valider une syntaxe CQL.
@@ -371,6 +396,9 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 - **`VERSION`** : constante en haut du script, affichée dans les paramètres et le pied de page. L'incrémenter pour toute livraison visible.
 - **`.DS_Store`** : anciennement suivi par Git, désormais ignoré et retiré de l'index.
 - **Pas de tests navigateur automatisés** : la vérification est statique plus une checklist manuelle.
+- **Mode libre** : il débloque les leçons, pas les boutons « Mon script CQL/MQL », qui restent liés à la validation complète du parcours.
+- **Skip** : en leçon, une question passée compte 0 et part dans la révision, mais ne retire pas de cœur. En examen, elle compte comme une erreur.
+- **Modes convertis** : les questions des leçons en format 100 % écrit / 100 % blocs sont générées au runtime par `fmtEx` (QCM vers saisie ou mots, commandes vers l'autre format). L'examen et la révision ne sont pas convertis. Le contenu dérivé n'est pas contrôlé par `verify.mjs`, qui ne lit que `L`.
 
 ## 14. Definition of done
 

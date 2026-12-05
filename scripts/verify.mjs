@@ -91,7 +91,7 @@ check("Données : chargement de SP", () => {
   if (!Array.isArray(SP)) fail("SP doit être un tableau");
 });
 
-const stats = { lessons: 0, exercises: 0, qcm: 0, text: 0, blocks: 0, qcmAnswers: {} };
+const stats = { lessons: 0, exercises: 0, qcm: 0, text: 0, blocks: 0, course: 0, qcmAnswers: {} };
 const ids = new Set();
 
 if (Array.isArray(L)) {
@@ -121,6 +121,17 @@ if (Array.isArray(L)) {
         if (ids.has(id)) fail(`${at} : identifiant dupliqué ${id}`);
         ids.add(id);
         stats.exercises++;
+
+        if (exercise.co != null) {
+          if (exercise.co !== 1) fail(`${at} : co doit valoir 1`);
+          if (exercise.o == null) fail(`${at} : une question de cours doit être un QCM`);
+          if (!Number.isInteger(exercise.cv) || exercise.cv < 2) {
+            fail(`${at} : cv doit être un entier supérieur ou égal à 2`);
+          }
+          stats.course++;
+        } else if (exercise.cv != null) {
+          fail(`${at} : cv sans co`);
+        }
 
         if (exercise.o != null) {
           stats.qcm++;
@@ -211,7 +222,7 @@ function report() {
     console.log(line);
     console.log(
       `  ${stats.lessons} leçons · ${stats.exercises} exercices · ` +
-        `${stats.qcm} QCM · ${stats.text} saisies · ${stats.blocks} blocs`,
+        `${stats.qcm} QCM · ${stats.text} saisies · ${stats.blocks} blocs · ${stats.course} questions de cours`,
     );
     console.log(`  réponses QCM par position : ${JSON.stringify(stats.qcmAnswers)}`);
   }
