@@ -1,6 +1,6 @@
 # Contribuer
 
-Merci de vouloir améliorer EcoTrack · NoSQL. Le projet est volontairement simple : un seul fichier, aucune dépendance, aucun build. Merci de garder cette contrainte.
+Merci de vouloir améliorer Poulpo. Le projet est volontairement simple : un seul fichier, aucune dépendance, aucun build. Merci de garder cette contrainte.
 
 ## Avant de proposer une modification
 

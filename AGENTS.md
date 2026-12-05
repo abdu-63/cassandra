@@ -4,7 +4,7 @@ Consignes pour les agents de code qui travaillent sur ce dépôt. Lire ce fichie
 
 ## 1. Mission
 
-`index.html` est une application d'entraînement au TP3 Cassandra (EcoTrack), au cours 4 sur le modèle document et au TP4 MongoDB. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate.
+`index.html` est Poulpo, une application d'entraînement au TP3 Cassandra (EcoTrack), au cours 4 sur le modèle document et au TP4 MongoDB. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate. Un sélecteur de cours en haut de l'accueil permet de passer à Java ou Machine Learning ; tant qu'un cours n'a pas de leçons, il reste visible mais marqué « Bientôt ».
 
 Le public est francophone, principalement étudiant. Le ton est direct, encourageant, tutoyé. Le contenu technique doit rester exact : une requête CQL ou MQL fausse est un bug plus grave qu'un bouton mal aligné.
 
@@ -25,6 +25,9 @@ Le public est francophone, principalement étudiant. Le ton est direct, encourag
 
 ```text
 index.html              application complète
+java/                   supports du cours Java
+machine learning/       supports du cours Machine Learning
+ressources/             références visuelles
 scripts/verify.mjs      vérification statique (Node, zéro dépendance)
 AGENTS.md               ce fichier
 README.md               présentation humaine
@@ -46,10 +49,11 @@ Le fichier suit cet ordre. Les repères sont des extraits de code, pas des numé
 4. **Script inline**, dans cet ordre :
    - helpers CQL : `W`, `im`, `is`, `ie`, `U`, `SEL`, constantes `T1`–`T3`, `CM` ;
    - données : `var L=[…]` (leçons et exercices) ;
+   - catalogue : `var COURSES=[…]` (cours du sélecteur) et `var TR=[…]` (parcours et cours parent) ;
    - état persistant `P`, `save()`, `cloud()`, fusion de `P.seen` ;
-   - utilitaires : `esc`, `shuf`, `nz`, `nzLoose`, `ans`, `allDone`, `TR`, `lc`, `trackDone`, `mergeSeen`, `fmtEx`, `setFmt`, `setFmtHome` ;
+   - utilitaires : `esc`, `shuf`, `nz`, `nzLoose`, `ans`, `allDone`, `lc`, `lcourse`, `findCourse`, `courseLessons`, `hasLessons`, `courseTracks`, `courseDone`, `trackDone`, `nWrCourse`, `mergeSeen`, `fmtEx`, `setFmt`, `setFmtHome` ;
    - icônes SVG : objet `D`, fonction `I(name, size, filled)` ;
-   - vues : `home()`, `show()`, `settings()`, `script(0|1)` ;
+   - vues : `home()`, `openCourses()`, `closeCourses()`, `chooseCourse()`, `show()`, `settings()`, `script(0|1)` ;
    - moteur d'exercice : `start`, `cur`, `exam`, `pick`, `check`, `skip`, `next`, `finish` ;
    - code de sauvegarde : `makeCode`, `parseCode`, `mergeCode` ;
    - énoncés de TP : `var SP=[…]` puis `L.forEach(…)` qui attache `l.sp` ;
@@ -67,7 +71,7 @@ Il n'y a pas de modules : les fonctions sont globales et appelées par des attri
 {
   n: "Nom affiché",        // requis, français
   ic: "database",          // requis, clé de l'objet D
-  c: "mongo",              // optionnel : parcours Documents ; absent = Cassandra
+  c: "mongo",              // optionnel : identifiant de parcours ; absent = cassandra
   ex: [ /* exercices */ ], // requis, au moins un
   sp: "<b>Énoncé…</b>",    // ajouté au runtime depuis SP, pas dans L
   nv: 2                    // calculé au runtime depuis `co`/`cv`, pas dans L
@@ -75,6 +79,8 @@ Il n'y a pas de modules : les fonctions sont globales et appelées par des attri
 ```
 
 `nv` est la version de contenu de la leçon : `max(cv)` de ses questions de cours. Il sert à afficher la pastille `Nouveau` et ne se stocke pas dans `L`.
+
+Le champ `c` est un identifiant de parcours déclaré dans `TR`. Le cours parent est porté par `TR[i].co` : aujourd'hui `nosql` pour `cassandra` et `mongo`. Une leçon sans `c` appartient au parcours `cassandra`.
 
 `sp` est un fragment HTML affiché dans un panneau repliable au-dessus de l'exercice. Il est défini dans le tableau `SP`, à la même position que la leçon. Chaque leçon qui contient un exercice de blocs ou de saisie doit avoir un énoncé : il porte les colonnes, les types et les valeurs que la question ne répète pas.
 
@@ -122,7 +128,8 @@ Conséquences :
 - `spCard` retrouve l'énoncé avec `parseInt(ex.id)`, donc l'identifiant doit commencer par l'index de la leçon.
 - **Ajouter une leçon à la fin** est sûr. **Ajouter un exercice à la fin d'une leçon** est sûr. **Insérer au milieu** décale tous les identifiants suivants et invalide la progression existante.
 - Une question de cours ajoutée à la fin d'une leçon existante ne décale rien : elle est réordonnée au début par `start()`. Si la leçon était déjà vue, la pastille `Nouveau` revient grâce à `P.seen`.
-- `L` est découpé en deux parcours : `cassandra` (défaut) et `mongo` (`c: "mongo"`). Le déblocage est calculé par parcours, mais les identifiants restent globaux.
+- `L` est découpé en parcours : `cassandra` (défaut) et `mongo` (`c: "mongo"`), eux-mêmes rattachés à des cours. Le déblocage est calculé par parcours, mais les identifiants restent globaux.
+- Les numéros affichés dans le parcours (`1.`, `2.`…) sont relatifs au cours sélectionné ; ils ne doivent pas être confondus avec l'index global d'une leçon.
 - Si une insertion au milieu est indispensable : incrémenter `VERSION`, prévoir une migration de `P.done` et `P.wr`, ou assumer une remise à zéro. Documenter le choix.
 
 ### 5.4 Énoncés du TP (`SP`)
@@ -134,6 +141,36 @@ L.forEach(function(l,i){l.sp=SP[i]});
 ```
 
 Toute leçon ajoutée doit avoir une entrée `SP` au même index, même si elle vaut `null`. `scripts/verify.mjs` vérifie que les deux tableaux ont la même longueur.
+
+### 5.5 Cours et parcours
+
+`COURSES` décrit ce que le sélecteur affiche : identifiant stable, nom, description, icône de `D` et dégradé de la vignette.
+
+```js
+{k:"nosql",n:"NoSQL",d:"Cassandra, le modèle document et MongoDB, leçon par leçon.",ic:"database",bg:"linear-gradient(135deg,#1cb0f6,#0b86c9)"}
+```
+
+`TR` relie un parcours à son cours parent :
+
+```js
+{k:"cassandra",n:"Cassandra · TP3",co:"nosql"}
+```
+
+Fonctions utiles :
+
+| Fonction | Rôle |
+| --- | --- |
+| `lc(l)` | parcours d'une leçon (`cassandra` par défaut) |
+| `lcourse(l)` | cours d'une leçon via `TR[i].co` |
+| `courseLessons(k)` | indices des leçons d'un cours |
+| `hasLessons(k)` | disponibilité : un cours vide reste désactivé dans le sélecteur |
+| `courseTracks(k)` | parcours affichés pour un cours ; un parcours synthétique est créé si le cours a des leçons mais aucune entrée `TR` |
+| `courseDone(k)` | toutes les leçons du cours sont validées |
+| `nWrCourse()` | erreurs à revoir dans le cours sélectionné |
+
+L'examen blanc et la révision utilisent `courseLessons(UI.course)`. Les scripts CQL et MQL restent réservés au cours NoSQL.
+
+Le cours sélectionné est stocké dans `UI.course` (`cassduo_ui`). Au démarrage, un cours inconnu ou vide retombe sur `nosql`.
 
 ## 6. État runtime et persistance
 
@@ -171,15 +208,15 @@ P = { done: [], xp: 0, streak: 0, last: "", best: 0, wr: {}, seen: {} }
 | Clé | Portée | Contenu |
 | --- | --- | --- |
 | `cassduo` | locale | `P` sérialisé |
-| `cassduo_ui` | locale | `{ size: 90 \| 100 \| 115 \| 130, free: booléen, fmt: "" \| "t" \| "b" }` |
+| `cassduo_ui` | locale | `{ size: 90 \| 100 \| 115 \| 130, free: booléen, fmt: "" \| "t" \| "b", course: "nosql" \| "java" \| "ml" }` |
 | `data/users/<id>/progress` | cloud | copie de `P` via `window.claude` |
 | `__t` | locale | test de disponibilité de `localStorage`, supprimé aussitôt |
 
-Ne pas renommer ces clés sans migration. `LS` mémorise si `localStorage` est utilisable ; l'application doit rester fonctionnelle sans stockage.
+Ne pas renommer ces clés sans migration. Elles gardent leur nom historique `cassduo` malgré le renommage de l'application. `LS` mémorise si `localStorage` est utilisable ; l'application doit rester fonctionnelle sans stockage.
 
 ### 6.4 Code de sauvegarde
 
-Format : `ECO1.<base64url(JSON)>.<djb2(base64)>`.
+Format : `PLP1.<base64url(JSON)>.<djb2(base64)>`. L'ancien préfixe `ECO1` reste accepté à l'import.
 
 ```js
 { v: 1, d: "010…", x: 120, s: 3, l: "Mon Nov 08 2026", b: 16, w: [ "3-2" ], n: { "0": 2 } }
@@ -251,14 +288,24 @@ Ne pas supposer que le cloud est disponible. Toute nouvelle fonctionnalité doit
 2. `l.nv` est recalculé au chargement : la pastille `Nouveau` revient pour les personnes qui avaient déjà validé la leçon.
 3. Lancer `node scripts/verify.mjs` puis vérifier que la question apparaît bien en tête de session.
 
+### Ajouter un cours
+
+1. Ajouter une entrée dans `COURSES` : identifiant stable, nom, description, icône de `D` et dégradé.
+2. Ajouter le ou les parcours dans `TR` avec `co` égal à l'identifiant du cours. Sans entrée `TR`, un cours qui a des leçons reçoit un parcours synthétique à son nom.
+3. Ajouter les leçons **à la fin** de `L` avec `c: "<parcours>"`, puis leurs entrées `SP`.
+4. Le cours devient sélectionnable dès que `hasLessons("<cours>")` renvoie `true` ; sinon il reste marqué « Bientôt ».
+5. Tester le titre, les compteurs, l'examen, la révision, le retour à l'accueil et le rechargement.
+6. Lancer `node scripts/verify.mjs`.
+
 ### Ajouter une leçon
 
 1. Ajouter la leçon **à la fin** de `L` (ou assumer la migration des identifiants).
-2. Ajouter une entrée au même index dans `SP`, même si c'est `null`.
-3. Choisir une icône existante dans `D`, ou en ajouter une.
-4. Vérifier que le déblocage séquentiel fonctionne (`home()` verrouille tant que la précédente n'est pas validée).
-5. Mettre à jour les compteurs du README si le nombre de leçons ou d'exercices change.
-6. Lancer `node scripts/verify.mjs`.
+2. Renseigner `c` avec l'identifiant du parcours visé, ou laisser vide pour Cassandra.
+3. Ajouter une entrée au même index dans `SP`, même si c'est `null`.
+4. Choisir une icône existante dans `D`, ou en ajouter une.
+5. Vérifier que le déblocage séquentiel fonctionne (`home()` verrouille tant que la précédente n'est pas validée).
+6. Mettre à jour les compteurs du README si le nombre de leçons ou d'exercices change.
+7. Lancer `node scripts/verify.mjs`.
 
 ### Corriger une réponse
 
@@ -294,11 +341,12 @@ L'application doit rester utilisable au clavier et sur mobile.
 - Chaque bouton icône a un `aria-label` explicite.
 - Les groupes de choix utilisent `role="radio"` / `aria-checked` quand c'est pertinent.
 - Le focus visible est global (`:focus-visible`). Ne pas le supprimer.
+- Le sélecteur de cours est un dialogue : `aria-expanded` sur le bouton, `Échap` ferme, le focus est piégé dans le panneau et revient au bouton à la fermeture.
 - Les blocs placés se réordonnent avec les flèches gauche/droite, se retirent avec `Retour arrière` ou `Suppr`.
 - `Entrée` déclenche le bouton principal, sauf dans un `textarea` sans `Ctrl`/`Cmd`.
 - `Échap` annule un glisser en cours.
 - Les animations sont coupées par `prefers-reduced-motion`.
-- Les feedbacks de correction devraient être annoncés (`role="status"` ou `aria-live="polite"`) ; c'est une amélioration souhaitable.
+- Les feedbacks de correction sont annoncés (`role="status"` et `aria-live="polite"`).
 - La pastille `Nouveau` est `aria-hidden="true"` ; le libellé du bouton de leçon précise « nouvelles questions à revoir ».
 - Le mode libre est un `role="switch"` avec `aria-checked`.
 - Ne pas bloquer le zoom (`user-scalable=no` interdit).
@@ -308,7 +356,7 @@ L'application doit rester utilisable au clavier et sur mobile.
 Le modèle de menace est limité : application statique, pas de compte, pas de serveur applicatif.
 
 - Ne jamais injecter de HTML non échappé depuis une saisie utilisateur, un code importé ou une réponse de l'API cloud.
-- Le code `ECO1` est une donnée non fiable : il est parsé, borné et validé avant fusion. Ne pas retirer ces contrôles. Le champ `n` (`P.seen`) est borné à 64 clés et ses valeurs sont filtrées par `mergeSeen`.
+- Le code `PLP1` (et l'ancien `ECO1`) est une donnée non fiable : il est parsé, borné et validé avant fusion. Ne pas retirer ces contrôles. Le champ `n` (`P.seen`) est borné à 64 clés et ses valeurs sont filtrées par `mergeSeen`.
 - Ne pas ajouter de secret, de clé API ou de token dans le fichier.
 - Ne pas ajouter de dépendance distante sans demande explicite.
 - Les liens externes conservent `rel="noopener noreferrer"`.
@@ -347,7 +395,7 @@ Le script vérifie :
 5. Le glisser-déposer fonctionne à la souris et au doigt.
 6. Les flèches réordonnent un bloc, `Retour arrière` le retire.
 7. La progression survit à un rechargement.
-8. Le code `ECO1` se génère, se copie et s'importe dans un autre profil de navigateur.
+8. Le code `PLP1` se génère, se copie et s'importe dans un autre profil de navigateur ; un ancien code `ECO1` s'importe encore.
 9. L'examen blanc tire 20 questions et affiche une note sur 20.
 10. La révision des erreurs ne contient que les exercices ratés.
 11. Chaque script (CQL, MQL) est complet une fois son parcours validé.
@@ -359,6 +407,10 @@ Le script vérifie :
 17. Le format « 100 % écrit » et « 100 % blocs » s'applique aux questions des leçons, module par module, avec le même nombre de questions que le module. Les QCM sont convertis. L'examen et la révision restent en format normal. Le réglage se change depuis l'accueil et les paramètres.
 18. Le mode libre débloque toutes les leçons, survit au rechargement, et se désactive depuis les paramètres.
 19. Une leçon déjà validée affiche la pastille « Nouveau » après l'ajout d'une question de cours, puis la perd une fois refaite.
+20. Le sélecteur de cours s'ouvre en haut, le cours actif est entouré, les cours sans contenu sont marqués « Bientôt » et désactivés.
+21. Changer de cours met à jour le titre, les parcours, les compteurs, l'examen blanc et la révision ; le choix survit au rechargement.
+22. Le sélecteur se ferme au clic extérieur et avec `Échap`, le focus revient au bouton, et la page ne défile pas derrière.
+23. Un cours enregistré mais devenu vide (ou inconnu) retombe sur NoSQL au chargement.
 
 ## 12. Skills du projet
 
@@ -399,6 +451,9 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 - **Mode libre** : il débloque les leçons, pas les boutons « Mon script CQL/MQL », qui restent liés à la validation complète du parcours.
 - **Skip** : en leçon, une question passée compte 0 et part dans la révision, mais ne retire pas de cœur. En examen, elle compte comme une erreur.
 - **Modes convertis** : les questions des leçons en format 100 % écrit / 100 % blocs sont générées au runtime par `fmtEx` (QCM vers saisie ou mots, commandes vers l'autre format). L'examen et la révision ne sont pas convertis. Le contenu dérivé n'est pas contrôlé par `verify.mjs`, qui ne lit que `L`.
+- **Cours sans leçons** : `hasLessons()` décide de la disponibilité. Ne pas rendre un cours vide sélectionnable ; le sélecteur affiche « Bientôt » et un état désactivé.
+- **Numérotation** : `home()` calcule `pos` à partir des leçons du cours. Ne pas revenir à `k+1` avec l'index global, sinon Java commencerait au numéro 29.
+- **Record d'examen** : `P.best` reste global à l'application, même si l'examen ne tire que des questions du cours sélectionné.
 
 ## 14. Definition of done
 

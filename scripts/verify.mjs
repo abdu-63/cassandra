@@ -216,7 +216,7 @@ if (/\bTODO\b|\bFIXME\b/.test(html)) {
 
 function report() {
   const line = "─".repeat(58);
-  console.log("EcoTrack · NoSQL — vérification\n" + line);
+  console.log("Poulpo · vérification\n" + line);
   passed.forEach((label) => console.log(`  ok   ${label}`));
   if (stats.lessons) {
     console.log(line);

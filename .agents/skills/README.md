@@ -2,6 +2,8 @@
 
 Ces skills sont une copie locale de skills globaux, choisie pour ce projet et versionnée avec le dépôt. Ils sont découverts automatiquement par OpenCode (`.agents/skills` est une source de compatibilité projet) et suivent la même convention que `.claude/skills`.
 
+Le projet est **Poulpo**, l'application d'entraînement au TP3 Cassandra, au cours Documents et au TP4 MongoDB.
+
 Les copies locales ont priorité sur les skills globaux de même identifiant. Les skills globaux non copiés restent disponibles.
 
 ## Contenu
@@ -22,9 +24,9 @@ Les copies locales ont priorité sur les skills globaux de même identifiant. Le
 | `break-ui` | test avec des données extrêmes |
 | `code-review` | relecture de diff |
 | `security-review` | entrées utilisateur, stockage, import de code |
-| `ecotrack-app` | skill local propre à cette application |
+| `ecotrack-app` | skill local Poulpo, propre à cette application |
 
-Le skill `ecotrack-app` n'est pas une copie : il est écrit pour ce dépôt et décrit les invariants de `index.html`.
+Le skill `ecotrack-app` n'est pas une copie : il est écrit pour Poulpo et décrit les invariants de `index.html`.
 
 ## Mettre à jour une copie
 
