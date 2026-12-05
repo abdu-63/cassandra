@@ -1,17 +1,17 @@
-# EcoTrack · Cassandra
+# EcoTrack · NoSQL
 
-Application web pour réviser le TP3 Cassandra (EcoTrack) et le cours NoSQL, dans une interface façon Duolingo.
+Application web pour réviser le TP3 Cassandra (EcoTrack), le cours 4 sur le modèle document et le TP4 MongoDB, dans une interface façon Duolingo.
 
 Tout tient dans un seul fichier : `index.html`. Pas de build, pas de dépendance, pas de framework, pas de serveur obligatoire.
 
 ## Contenu
 
-- **13 leçons** : les 11 étapes du TP, la théorie du cours et les commandes du cours.
-- **63 exercices** : 28 QCM, 12 commandes à taper, 23 commandes à reconstruire par blocs.
-- **Parcours progressif** : une leçon débloque la suivante, avec 5 cœurs par leçon.
+- **26 leçons** : 13 pour le TP3 Cassandra (étapes du TP, théorie, commandes du cours) et 13 pour le cours Documents et le TP4 MongoDB.
+- **151 exercices** : 59 QCM, 41 commandes à taper, 51 commandes à reconstruire par blocs.
+- **Deux parcours progressifs** : Cassandra et Documents ; chaque parcours débloque ses leçons une à une, avec 5 cœurs par leçon.
 - **Examen blanc** : 20 questions tirées au hasard, note sur 20 et record personnel.
 - **Révision des erreurs** : les questions ratées reviennent dans une session dédiée.
-- **Script CQL** : une fois le parcours terminé, l'application génère le script complet du TP, prêt à copier.
+- **Scripts CQL et MQL** : une fois un parcours terminé, l'application génère le script complet correspondant, prêt à copier.
 - **Sauvegarde locale** : progression, XP, série et erreurs dans le navigateur.
 - **Transfert entre appareils** : code `ECO1…` à copier-coller, sans compte ni serveur.
 - **Synchronisation cloud optionnelle** : si la page est hébergée dans un artifact claude.ai, la progression se synchronise via `window.claude`.
@@ -66,7 +66,7 @@ Le script échoue si un exercice n'a pas exactement un type de réponse, si un Q
 
 ## Modèle de contenu
 
-Les leçons vivent dans le tableau `L` de `index.html`. Chaque leçon a un nom, une icône, une liste d'exercices et un énoncé de TP optionnel.
+Les leçons vivent dans le tableau `L` de `index.html`. Chaque leçon a un nom, une icône, une liste d'exercices et un énoncé de TP optionnel. Le champ optionnel `c: "mongo"` la rattache au parcours Documents ; sans lui, elle appartient au parcours Cassandra.
 
 ```js
 {
@@ -120,7 +120,8 @@ Aucune variable d'environnement, aucun secret et aucune étape de build ne sont 
 
 ## Limites connues
 
-- Les 28 QCM ont leur bonne réponse en première position (`a: 0`). C'est un point à corriger côté contenu.
+- Les 28 QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`) ; les 31 QCM du parcours Documents varient les positions. Les options sont mélangées à l'affichage.
+- Le TP4 range les coordonnées GeoJSON en `[lat, lon]`, alors que le standard attend `[lon, lat]`. L'application suit l'ordre du TP et le rappelle dans les énoncés.
 - Les trois `INSERT` complets (stations, mesures, events) se reconstruisent par blocs et non en saisie libre : la comparaison de chaîne exacte est trop punitive sur des collections imbriquées. La saisie reste utilisée sur les `UPDATE`, `DELETE` et `SELECT`.
 - L'XP gagné pendant un examen blanc n'est pas ajouté au total permanent.
 - Pas de service worker ni de manifeste : l'application n'est pas installable comme PWA.

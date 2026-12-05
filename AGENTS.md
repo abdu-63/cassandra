@@ -4,22 +4,22 @@ Consignes pour les agents de code qui travaillent sur ce dépôt. Lire ce fichie
 
 ## 1. Mission
 
-`index.html` est une application d'entraînement au TP3 Cassandra (EcoTrack) et au cours NoSQL. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate.
+`index.html` est une application d'entraînement au TP3 Cassandra (EcoTrack), au cours 4 sur le modèle document et au TP4 MongoDB. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate.
 
-Le public est francophone, principalement étudiant. Le ton est direct, encourageant, tutoyé. Le contenu technique doit rester exact : une requête CQL fausse est un bug plus grave qu'un bouton mal aligné.
+Le public est francophone, principalement étudiant. Le ton est direct, encourageant, tutoyé. Le contenu technique doit rester exact : une requête CQL ou MQL fausse est un bug plus grave qu'un bouton mal aligné.
 
 ## 2. Règles d'or
 
 1. **Un seul fichier applicatif.** Tout le HTML, le CSS, le JavaScript et le contenu vivent dans `index.html`. Ne pas introduire de bundler, de framework, de module ES, de dépendance npm ni de fichier CSS/JS séparé.
 2. **Zéro build.** L'application doit continuer à fonctionner en ouvrant `index.html` directement et sur un hébergement statique.
 3. **Pas de réseau obligatoire.** Les seules ressources externes sont les polices Google Fonts et, optionnellement, l'API `window.claude` quand la page est hébergée dans un artifact claude.ai. Ne pas ajouter d'analytics, de CDN JavaScript ou de tracker.
-4. **Français d'abord.** Toute l'interface, les questions, les explications et les messages sont en français. Les mots-clés CQL restent en majuscules (`SELECT`, `INSERT`, `PRIMARY KEY`).
+4. **Français d'abord.** Toute l'interface, les questions, les explications et les messages sont en français. Les mots-clés CQL restent en majuscules (`SELECT`, `INSERT`, `PRIMARY KEY`) ; les opérateurs MQL gardent leur notation (`$set`, `$group`).
 5. **ES5 par défaut.** Le script existant utilise `var`, des déclarations `function` et de la concaténation de chaînes. Garder ce style pour la cohérence et la compatibilité. Les API navigateur modernes (`closest`, `Math.hypot`, `Object.assign`, `Promise`, Pointer Events) sont autorisées.
 6. **Ne pas casser la progression sauvegardée.** Les clés `localStorage`, le schéma de `P` et les identifiants d'exercices sont un contrat. Toute modification de structure exige une migration ou une remise à zéro explicite.
 7. **Échapper le texte dynamique.** Tout contenu affiché via `innerHTML` qui ne vient pas d'une constante de confiance doit passer par `esc()`. Cela inclut les réponses tapées, les codes importés et les messages d'erreur.
 8. **Vérifier avant de rendre.** Lancer `node scripts/verify.mjs`, puis dérouler la checklist manuelle de la section 11.
 9. **Ne pas committer `.DS_Store`.** Le fichier est ignoré et a été retiré de l'index Git.
-10. **Ne pas inventer de contenu CQL.** Si une commande, un type ou une contrainte n'est pas certain, le signaler au lieu de compléter au hasard.
+10. **Ne pas inventer de contenu CQL ou MQL.** Si une commande, un type ou une contrainte n'est pas certain, le signaler au lieu de compléter au hasard.
 
 ## 3. Carte du dépôt
 
@@ -47,9 +47,9 @@ Le fichier suit cet ordre. Les repères sont des extraits de code, pas des numé
    - helpers CQL : `W`, `im`, `is`, `ie`, `U`, `SEL`, constantes `T1`–`T3`, `CM` ;
    - données : `var L=[…]` (leçons et exercices) ;
    - état persistant `P`, `save()`, `cloud()` ;
-   - utilitaires : `esc`, `shuf`, `nz`, `ans`, `allDone` ;
+   - utilitaires : `esc`, `shuf`, `nz`, `ans`, `allDone`, `TR`, `lc`, `trackDone` ;
    - icônes SVG : objet `D`, fonction `I(name, size, filled)` ;
-   - vues : `home()`, `show()`, `settings()`, `script()` ;
+   - vues : `home()`, `show()`, `settings()`, `script(0|1)` ;
    - moteur d'exercice : `start`, `cur`, `exam`, `pick`, `check`, `next`, `finish` ;
    - code de sauvegarde : `makeCode`, `parseCode`, `mergeCode` ;
    - énoncés de TP : `var SP=[…]` puis `L.forEach(…)` qui attache `l.sp` ;
@@ -67,6 +67,7 @@ Il n'y a pas de modules : les fonctions sont globales et appelées par des attri
 {
   n: "Nom affiché",        // requis, français
   ic: "database",          // requis, clé de l'objet D
+  c: "mongo",              // optionnel : parcours Documents ; absent = Cassandra
   ex: [ /* exercices */ ], // requis, au moins un
   sp: "<b>Énoncé…</b>"     // ajouté au runtime depuis SP, pas dans L
 }
@@ -94,10 +95,10 @@ Une seule forme de réponse par exercice :
 
 Règles de contenu :
 
-- **QCM** : varier la position de la bonne réponse. Toutes les questions actuelles utilisent `a: 0`, ce qui est un défaut connu. Ne pas ajouter un nouveau QCM avec la réponse toujours en premier.
+- **QCM** : varier la position de la bonne réponse. Les QCM du parcours Cassandra utilisent encore `a: 0`, ce qui est un défaut connu ; ne pas ajouter un nouveau QCM avec la réponse toujours en premier.
 - **Saisie** : `t` accepte plusieurs orthographes si nécessaire (par exemple `43.30` et `43.3`). La comparaison `nz()` ignore la casse, les espaces, les guillemets typographiques et les points-virgules finaux. Pour une clause `WHERE … AND …`, l'ordre des deux conditions peut être inversé.
 - **Blocs** : `b` doit produire une requête valide une fois les jetons joints par une espace. Les jetons incluent leur ponctuation (`"mesures",`, `");"`). `x` contient des jetons crédibles mais faux ; ils sont mélangés aux bons dans la banque.
-- **Explication** : courte, factuelle, elle explique la règle CQL ou la contrainte du TP. Pas de remplissage.
+- **Explication** : courte, factuelle, elle explique la règle CQL, la règle MQL ou la contrainte du TP. Pas de remplissage.
 
 ### 5.3 Identifiants et stabilité
 
@@ -113,6 +114,7 @@ Conséquences :
 - `P.wr` est indexé par **identifiant d'exercice** (`"3-2"`).
 - `spCard` retrouve l'énoncé avec `parseInt(ex.id)`, donc l'identifiant doit commencer par l'index de la leçon.
 - **Ajouter une leçon à la fin** est sûr. **Ajouter un exercice à la fin d'une leçon** est sûr. **Insérer au milieu** décale tous les identifiants suivants et invalide la progression existante.
+- `L` est découpé en deux parcours : `cassandra` (défaut) et `mongo` (`c: "mongo"`). Le déblocage est calculé par parcours, mais les identifiants restent globaux.
 - Si une insertion au milieu est indispensable : incrémenter `VERSION`, prévoir une migration de `P.done` et `P.wr`, ou assumer une remise à zéro. Documenter le choix.
 
 ### 5.4 Énoncés du TP (`SP`)
@@ -327,7 +329,7 @@ Le script vérifie :
 8. Le code `ECO1` se génère, se copie et s'importe dans un autre profil de navigateur.
 9. L'examen blanc tire 20 questions et affiche une note sur 20.
 10. La révision des erreurs ne contient que les exercices ratés.
-11. Le script CQL est complet une fois toutes les leçons validées.
+11. Chaque script (CQL, MQL) est complet une fois son parcours validé.
 12. Le thème sombre et le thème clair sont lisibles.
 13. La taille de texte 130 % ne casse pas la mise en page.
 14. À 320 px, aucun débordement horizontal.
@@ -359,7 +361,7 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 
 ## 13. Pièges connus et dette
 
-- **QCM déséquilibrés** : 28 QCM sur 28 ont `a: 0`. La bonne réponse est toujours la première option. C'est le premier point à corriger côté contenu.
+- **QCM anciens** : les 28 QCM du parcours Cassandra ont `a: 0`. Les 31 QCM du parcours Documents varient les positions ; les options sont mélangées au rendu.
 - **XP d'examen** : `check()` incrémente `S.xp`, mais `finish()` ne l'ajoute pas à `P.xp` pour un examen. Le total permanent ne bouge donc pas pendant un examen blanc.
 - **`ans()` et les variantes** : pour une saisie, `ans()` renvoie la première variante acceptée. L'indice affiché prend les trois premiers mots de cette variante. Ordonner les variantes en conséquence.
 - **`nz()` supprime tous les espaces** : `SELECT*FROM` passerait la comparaison. C'est tolérant et volontaire ; ne pas s'appuyer dessus pour valider une syntaxe CQL.
@@ -380,6 +382,6 @@ Une modification est terminée quand :
 - les thèmes clair et sombre restent lisibles ;
 - le parcours clavier et le tactile fonctionnent ;
 - la progression existante n'est pas cassée ;
-- le contenu CQL a été relu ;
+- le contenu CQL et MQL a été relu ;
 - `README.md` et `AGENTS.md` sont à jour si le modèle de contenu, les commandes ou les fonctionnalités changent ;
 - `VERSION` est incrémenté si le changement est visible pour l'utilisateur.

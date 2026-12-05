@@ -1,6 +1,6 @@
 # Contribuer
 
-Merci de vouloir améliorer EcoTrack · Cassandra. Le projet est volontairement simple : un seul fichier, aucune dépendance, aucun build. Merci de garder cette contrainte.
+Merci de vouloir améliorer EcoTrack · NoSQL. Le projet est volontairement simple : un seul fichier, aucune dépendance, aucun build. Merci de garder cette contrainte.
 
 ## Avant de proposer une modification
 
@@ -8,14 +8,14 @@ Merci de vouloir améliorer EcoTrack · Cassandra. Le projet est volontairement 
 node scripts/verify.mjs
 ```
 
-Le contrôle doit passer. Il vérifie la syntaxe du script inline, la structure des leçons et la cohérence des exercices. Il affiche aussi un avertissement tant que les QCM gardent tous leur réponse en première position.
+Le contrôle doit passer. Il vérifie la syntaxe du script inline, la structure des leçons et la cohérence des exercices. Il affiche aussi la répartition des réponses QCM.
 
 ## Règles de contenu
 
 - Interface et explications en français, ton tutoyé.
 - Une seule forme de réponse par exercice : QCM (`o` + `a`), saisie (`t`) ou blocs (`b` + `x`).
-- Ajouter un exercice à la fin d'une leçon, ou une leçon à la fin du parcours : les identifiants dépendent de la position et la progression sauvegardée en dépend.
-- Ne pas inventer une commande CQL. En cas de doute, ouvrir une issue avec la question plutôt que de compléter au hasard.
+- Ajouter un exercice à la fin d'une leçon, ou une leçon à la fin de la liste `L` : les identifiants dépendent de la position et la progression sauvegardée en dépend.
+- Ne pas inventer une commande CQL ou MQL. En cas de doute, ouvrir une issue avec la question plutôt que de compléter au hasard.
 - Vérifier les réponses à la main dans le navigateur, en thème clair et sombre, sur mobile et au clavier.
 
 ## Code
