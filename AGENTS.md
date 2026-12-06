@@ -64,7 +64,7 @@ Le fichier suit cet ordre. Les repères sont des extraits de code, pas des numé
    - helpers CQL : `W`, `im`, `is`, `ie`, `U`, `SEL`, constantes `T1`–`T3`, `CM` ;
    - données : `var L=[…]` (leçons et exercices) ;
    - catalogue : `var COURSES=[…]` (cours du sélecteur) et `var TR=[…]` (parcours et cours parent) ;
-   - état persistant `P`, `save()`, `cloud()`, fusion de `P.seen` ;
+   - état persistant `P`, `save()`, `cloud()`, fusion de `P.seen` ; session de leçon en cours `saveSess()`, `readSess()`, `resumeSess()`, `dropSess()` ;
    - utilitaires : `esc`, `shuf`, `nz`, `nzLoose`, `ans`, `allDone`, `lc`, `lcourse`, `findCourse`, `courseLessons`, `hasLessons`, `courseTracks`, `courseDone`, `trackDone`, `nWrCourse`, `mergeSeen`, `fmtEx`, `setFmt`, `setFmtHome` ;
    - icônes SVG : objet `D`, fonction `I(name, size, filled)` ;
    - vues : `home()`, `openCourses()`, `closeCourses()`, `chooseCourse()`, `show()`, `settings()`, `script(0|1)` ;
@@ -220,12 +220,15 @@ P = { done: [], xp: 0, streak: 0, last: "", best: 0, wr: {}, seen: {} }
 - `fmt` vaut `"t"` ou `"b"` quand une leçon est lancée en format converti ; l'examen et la révision restent en format normal.
 - `skipped` indique que la question a été passée : 0 point, sans retirer de cœur.
 
+Une leçon interrompue est conservée à part dès la première réponse, sélection ou brouillon : `saveSess()` écrit une copie compacte de `S` dans `cassduo_sess` après chaque rendu, à la fermeture de l'onglet et pendant la saisie. `readSess()` vérifie la version, la leçon, l'ordre des questions et les bornes avant toute restauration. `start(i)` reprend la session ; `start(i,1)` l'efface et recommence la leçon. `finish()` et `reset()` suppriment la session. Les examens et la révision ne sont pas repris.
+
 ### 6.3 Clés de stockage
 
 | Clé | Portée | Contenu |
 | --- | --- | --- |
 | `cassduo` | locale | `P` sérialisé |
 | `cassduo_ui` | locale | `{ size: 90 \| 100 \| 115 \| 130, free: booléen, fmt: "" \| "t" \| "b", course: "nosql" \| "java" \| "ml" }` |
+| `cassduo_sess` | locale | session de leçon en cours : position, cœurs, XP, sélection, brouillon et blocs placés |
 | `data/users/<id>/progress` | cloud | copie de `P` via `window.claude` |
 | `__t` | locale | test de disponibilité de `localStorage`, supprimé aussitôt |
 
@@ -243,6 +246,8 @@ Format : `PLP1.<base64url(JSON)>.<djb2(base64)>`. L'ancien préfixe `ECO1` reste
 
 Le checksum djb2 détecte une corruption de copier-coller. **Ce n'est pas une sécurité.** Ne jamais s'en servir comme authentification.
 
+La session de leçon en cours (`cassduo_sess`) reste locale : elle ne figure pas dans le code `PLP1` et n'est pas synchronisée.
+
 ### 6.5 Synchronisation cloud
 
 `cloud()` ne fait rien si `window.claude` ou `claude.use` est absent. Sinon :
@@ -252,7 +257,7 @@ Le checksum djb2 détecte une corruption de copier-coller. **Ce n'est pas une s�
 3. fusionne avec l'état local sans écraser une progression plus avancée ;
 4. conserve le handle `DB` pour les `save()` suivants.
 
-Ne pas supposer que le cloud est disponible. Toute nouvelle fonctionnalité doit avoir un chemin local complet.
+Ne pas supposer que le cloud est disponible. Toute nouvelle fonctionnalité doit avoir un chemin local complet. La reprise d'une leçon interrompue reste locale à l'appareil.
 
 ## 7. Conventions de code
 
@@ -374,6 +379,7 @@ Le modèle de menace est limité : application statique, pas de compte, pas de s
 
 - Ne jamais injecter de HTML non échappé depuis une saisie utilisateur, un code importé ou une réponse de l'API cloud.
 - Le code `PLP1` (et l'ancien `ECO1`) est une donnée non fiable : il est parsé, borné et validé avant fusion. Ne pas retirer ces contrôles. Le champ `n` (`P.seen`) est borné à 64 clés et ses valeurs sont filtrées par `mergeSeen`.
+- `cassduo_sess` est une donnée locale non fiable : `readSess()` vérifie la version, la leçon, l'ordre des questions, les bornes et les identifiants de blocs avant restauration.
 - Ne pas ajouter de secret, de clé API ou de token dans le fichier.
 - Ne pas ajouter de dépendance distante sans demande explicite.
 - Les liens externes conservent `rel="noopener noreferrer"`.
@@ -398,6 +404,7 @@ Le script vérifie :
 - les questions de cours : `co: 1`, QCM obligatoire, `cv` entier supérieur ou égal à 2 ;
 - la longueur de `SP` égale à celle de `L` ;
 - l'unicité des identifiants ;
+- les clés de stockage `cassduo`, `cassduo_ui` et `cassduo_sess` ;
 - des avertissements si tous les QCM ont `a: 0`, si une bonne réponse dépasse de 10 caractères la plus longue des autres options, ou si un `TODO` reste dans le fichier ;
 - des erreurs si `VERSION` est invalide ou si `eval` / `new Function` apparaît ;
 - la coque PWA : manifeste JSON valide, icônes présentes aux bonnes dimensions, `apple-touch-icon` 180 × 180, métadonnées iOS, `sw.js` compilable, cache aligné sur `VERSION` et enregistrement du service worker dans `index.html`.
@@ -412,7 +419,7 @@ Le script vérifie :
 4. Un QCM, une saisie et un exercice de blocs fonctionnent.
 5. Le glisser-déposer fonctionne à la souris et au doigt.
 6. Les flèches réordonnent un bloc, `Retour arrière` le retire.
-7. La progression survit à un rechargement.
+7. La progression survit à un rechargement. Une leçon quittée en cours (croix ou fermeture de l'onglet) est sauvegardée : l'accueil propose « Reprendre », avec la position, les cœurs, la sélection et le brouillon ; « Recommencer cette leçon » repart de zéro, et terminer la leçon efface la reprise.
 8. Le code `PLP1` se génère, se copie et s'importe dans un autre profil de navigateur ; un ancien code `ECO1` s'importe encore.
 9. L'examen blanc tire 20 questions et affiche une note sur 20.
 10. La révision des erreurs ne contient que les exercices ratés.
@@ -481,6 +488,7 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 - **Carte mémo ML** : `CARTE_ML.pdf` résume le cycle en cinq étapes, tandis que la séance 1 en détaille huit. Les exercices suivent la carte mémo et les séances 1 à 7 ; les fiches plus détaillées (ROC, moyennes macro/weighted, forêts, boosting) restent hors du parcours principal ou en culture générale.
 - **Numérotation** : `home()` calcule `pos` à partir des leçons du cours. Ne pas revenir à `k+1` avec l'index global, sinon Java commencerait au numéro 27.
 - **Record d'examen** : `P.best` reste global à l'application, même si l'examen ne tire que des questions du cours sélectionné.
+- **Reprise de leçon** : une seule session est conservée, pour une leçon à la fois. Les examens et la révision ne sont pas repris. `readSess()` rejette une session dont la version, la leçon ou l'ordre des questions ne correspond plus au contenu actuel.
 
 ## 14. Definition of done
 

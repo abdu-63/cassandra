@@ -20,7 +20,7 @@ Tout tient dans un seul fichier : `index.html`. Pas de build, pas de dépendance
 - **Sauter une question** : le bouton rouge SKIP, à droite du bouton principal, affiche la correction, donne 0 point, envoie la question dans la révision et ne retire pas de cœur.
 - **Révision des erreurs** : les questions ratées du cours sélectionné reviennent dans une session dédiée.
 - **Scripts CQL et MQL** : une fois un parcours terminé, l'application génère le script complet correspondant, prêt à copier.
-- **Sauvegarde locale** : progression, XP, série et erreurs dans le navigateur.
+- **Sauvegarde locale** : progression, XP, série et erreurs dans le navigateur. Une leçon quittée en cours est reprise automatiquement, avec sa position, ses cœurs et la réponse en cours.
 - **Installation PWA** : icône sur l'écran d'accueil, lancement en plein écran et démarrage hors ligne grâce au service worker.
 - **Transfert entre appareils** : code `PLP1…` à copier-coller, sans compte ni serveur. Les anciens codes `ECO1…` restent acceptés.
 - **Synchronisation cloud optionnelle** : si la page est hébergée dans un artifact claude.ai, la progression se synchronise via `window.claude`.

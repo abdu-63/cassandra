@@ -205,6 +205,7 @@ check("Runtime : schéma d'identifiants", () => {
 check("Runtime : clés de stockage", () => {
   if (!script.includes('localStorage.setItem("cassduo"')) fail('clé "cassduo" introuvable');
   if (!script.includes('localStorage.setItem("cassduo_ui"')) fail('clé "cassduo_ui" introuvable');
+  if (!script.includes('"cassduo_sess"')) fail('clé "cassduo_sess" introuvable');
   if (!script.includes("data/users/")) fail("chemin cloud data/users/ introuvable");
 });
 
