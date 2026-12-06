@@ -89,7 +89,7 @@ Le script échoue si un exercice n'a pas exactement un type de réponse, si un Q
 └── .nojekyll
 ```
 
-Les supports de cours (`java/`, `machine learning/`) et les références visuelles (`ressources/`) restent locaux : ils sont ignorés par Git et ne sont pas chargés par l'application.
+Les supports de cours (`machine learning/`) et les références visuelles (`ressources/`) restent locaux : ils sont ignorés par Git et ne sont pas chargés par l'application.
 
 ## Modèle de contenu
 

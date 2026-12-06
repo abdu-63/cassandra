@@ -28,7 +28,6 @@ index.html              application complète
 manifest.webmanifest    manifeste PWA (nom, icônes, mode standalone)
 sw.js                   service worker (cache hors ligne de la coque)
 icons/                  icônes PWA, maskable et apple-touch-icon
-java/                   supports du cours Java (local, ignoré par Git)
 machine learning/       supports du cours Machine Learning (local, ignoré par Git)
 ressources/             références visuelles (local, ignoré par Git)
 scripts/verify.mjs      vérification statique (Node, zéro dépendance)

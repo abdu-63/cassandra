@@ -38,7 +38,6 @@ coverage/
 !.env.example
 
 # Supports de cours et références locales (hors dépôt)
-/java/
 /machine learning/
 /ressources/
 
