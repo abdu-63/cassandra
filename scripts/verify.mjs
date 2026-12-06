@@ -103,6 +103,7 @@ check("Données : chargement de SP", () => {
 
 const stats = { lessons: 0, exercises: 0, qcm: 0, text: 0, blocks: 0, course: 0, qcmAnswers: {} };
 const ids = new Set();
+const qcmLengthWarnings = [];
 
 if (Array.isArray(L)) {
   check("Contenu : structure des leçons", () => {
@@ -155,6 +156,13 @@ if (Array.isArray(L)) {
             fail(`${at} : index de réponse a invalide (${exercise.a})`);
           }
           stats.qcmAnswers[exercise.a] = (stats.qcmAnswers[exercise.a] || 0) + 1;
+
+          const lengths = exercise.o.map((option) => option.length);
+          const longestOther = Math.max(...lengths.filter((_, index) => index !== exercise.a));
+          const gap = lengths[exercise.a] - longestOther;
+          if (gap >= 10) {
+            qcmLengthWarnings.push(`${id} (leçon ${lessonIndex}) : + ${gap} caractères`);
+          }
         }
 
         if (exercise.t != null) {
@@ -300,6 +308,14 @@ if (stats.qcm > 0) {
       `${stats.qcm} QCM sur ${stats.qcm} ont leur réponse en position 0 : varier a ou mélanger les options au rendu.`,
     );
   }
+}
+
+if (qcmLengthWarnings.length) {
+  const details = qcmLengthWarnings.slice(0, 6).join(" ; ");
+  const more = qcmLengthWarnings.length > 6 ? ` ; + ${qcmLengthWarnings.length - 6} autre(s)` : "";
+  warnings.push(
+    `${qcmLengthWarnings.length} QCM ont une bonne réponse nettement plus longue que les autres (${details}${more}) : équilibrer la longueur des options.`,
+  );
 }
 
 if (/\bTODO\b|\bFIXME\b/.test(html)) {

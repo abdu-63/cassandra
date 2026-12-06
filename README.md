@@ -65,7 +65,7 @@ Un contrôle statique vérifie la syntaxe JavaScript, la structure des leçons, 
 node scripts/verify.mjs
 ```
 
-Le script échoue si un exercice n'a pas exactement un type de réponse, si un QCM pointe hors de ses options, si une réponse vide existe, si une question de cours n'est pas un QCM avec un `cv` valide, si le tableau des énoncés et rappels ne correspond plus aux leçons, si la constante `VERSION` est absente ou invalide, ou si le cache du service worker ne suit pas `VERSION`.
+Le script échoue si un exercice n'a pas exactement un type de réponse, si un QCM pointe hors de ses options, si une réponse vide existe, si une question de cours n'est pas un QCM avec un `cv` valide, si le tableau des énoncés et rappels ne correspond plus aux leçons, si la constante `VERSION` est absente ou invalide, ou si le cache du service worker ne suit pas `VERSION`. Il avertit aussi si une bonne réponse dépasse de 10 caractères la plus longue des autres options : la longueur ne doit pas trahir la réponse.
 
 ## Structure
 
@@ -152,7 +152,7 @@ Aucune variable d'environnement, aucun secret et aucune étape de build ne sont 
 
 ## Limites connues
 
-- Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`) ; les QCM ajoutés, côté Cassandra, Documents, Java et Machine Learning, varient les positions. Les options sont mélangées à l'affichage.
+- Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`) ; les QCM ajoutés, côté Cassandra, Documents, Java et Machine Learning, varient les positions. Les options sont mélangées à l'affichage. Toutes les options d'un QCM sont calibrées pour que la bonne réponse ne soit pas repérable à sa longueur.
 - Le format 100 % écrit / 100 % blocs convertit les questions des leçons à la volée : un QCM devient une réponse à taper ou des mots à ordonner, une commande change de format. L'examen blanc et la révision restent en format normal.
 - Le mode libre débloque les leçons, pas les boutons « Mon script CQL/MQL », qui restent liés à la validation complète du parcours.
 - Le TP4 range les coordonnées GeoJSON en `[lat, lon]`, alors que le standard attend `[lon, lat]`. L'application suit l'ordre du TP et le rappelle dans les énoncés.

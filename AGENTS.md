@@ -121,6 +121,7 @@ Une seule forme de réponse par exercice :
 Règles de contenu :
 
 - **QCM** : varier la position de la bonne réponse. Les anciens QCM du parcours Cassandra gardent `a: 0` et les options sont mélangées au rendu ; les QCM ajoutés varient les positions. Ne pas ajouter un nouveau QCM avec la réponse toujours en premier.
+- **Longueur des options** : équilibrer les longueurs. Une bonne réponse nettement plus longue que les autres se devine sans lire la question. Garder l'explication détaillée dans `e`, pas dans l'option correcte. `scripts/verify.mjs` signale un écart de 10 caractères ou plus.
 - **Questions de cours** : ajouter `co: 1` et `cv: <version>`. `start()` les place en tête de la leçon, avant les exercices techniques. `cv` permet de re-signaler une leçon déjà vue sans décaler les identifiants.
 - **Saisie** : `t` accepte plusieurs orthographes si nécessaire (par exemple `43.30` et `43.3`). La comparaison `nz()` ignore la casse, les espaces, les guillemets typographiques et les points-virgules finaux. Pour une clause `WHERE … AND …`, l'ordre des deux conditions peut être inversé. Les QCM convertis en saisie passent par `nzLoose()`, qui ignore aussi les accents et la ponctuation de phrase.
 - **Blocs** : `b` doit produire une requête CQL, une commande MQL ou une instruction Java valide une fois les jetons joints par une espace. Les jetons incluent leur ponctuation (`"mesures",`, `");"`). `x` contient des jetons crédibles mais faux ; ils sont mélangés aux bons dans la banque.
@@ -397,7 +398,7 @@ Le script vérifie :
 - les questions de cours : `co: 1`, QCM obligatoire, `cv` entier supérieur ou égal à 2 ;
 - la longueur de `SP` égale à celle de `L` ;
 - l'unicité des identifiants ;
-- des avertissements si tous les QCM ont `a: 0` ou si un `TODO` reste dans le fichier ;
+- des avertissements si tous les QCM ont `a: 0`, si une bonne réponse dépasse de 10 caractères la plus longue des autres options, ou si un `TODO` reste dans le fichier ;
 - des erreurs si `VERSION` est invalide ou si `eval` / `new Function` apparaît ;
 - la coque PWA : manifeste JSON valide, icônes présentes aux bonnes dimensions, `apple-touch-icon` 180 × 180, métadonnées iOS, `sw.js` compilable, cache aligné sur `VERSION` et enregistrement du service worker dans `index.html`.
 

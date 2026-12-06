@@ -58,7 +58,7 @@ Une seule forme par exercice. `b` est ordonné et joint par des espaces. `x` est
 2. Pour un exercice : l'ajouter à la fin de `ex` d'une leçon.
 3. Pour une leçon : l'ajouter à la fin de `L` avec le bon parcours (`c`), puis ajouter `SP` au même index (`null` autorisé).
 4. Pour un cours : ajouter `COURSES`, le parcours dans `TR` et les leçons taguées ; il devient sélectionnable dès qu'il a des leçons.
-5. Écrire un `q` autosuffisant, un `e` factuel, et varier la position de la bonne réponse d'un QCM.
+5. Écrire un `q` autosuffisant, un `e` factuel, varier la position de la bonne réponse et équilibrer la longueur des options : la bonne réponse ne doit pas être la plus longue.
 6. Vérifier la réponse CQL, MQL, Java ou Python/scikit-learn à la main.
 7. Lancer `node scripts/verify.mjs`.
 8. Tester dans le navigateur : clair/sombre, 320 px, clavier, persistance, rechargement.
