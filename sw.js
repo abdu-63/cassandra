@@ -1,5 +1,5 @@
 // Coque hors ligne de Poulpo. Le cache doit suivre VERSION : scripts/verify.mjs vérifie l'accord.
-var CACHE = "poulpo-v22";
+var CACHE = "poulpo-v23";
 var SHELL = [
   "./",
   "./index.html",
