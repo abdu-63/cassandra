@@ -1,6 +1,6 @@
 # Poulpo
 
-Poulpo est une application web pour réviser le TP3 Cassandra (EcoTrack), le cours 4 sur le modèle document, le TP4 MongoDB et la POO Java, dans une interface façon Duolingo. Elle s'organise en cours : NoSQL et Java aujourd'hui, Machine Learning à venir. Un sélecteur en haut de l'accueil permet de changer de cours.
+Poulpo est une application web pour réviser le TP3 Cassandra (EcoTrack), le cours 4 sur le modèle document, le TP4 MongoDB, la POO Java et le Machine Learning, dans une interface façon Duolingo. Elle s'organise en cours : NoSQL, Java et Machine Learning. Un sélecteur en haut de l'accueil permet de changer de cours.
 
 L'application est en ligne sur [poulpo.vercel.app](https://poulpo.vercel.app).
 
@@ -8,14 +8,15 @@ Tout tient dans un seul fichier : `index.html`. Pas de build, pas de dépendance
 
 ## Contenu
 
-- **38 leçons** : 13 pour le TP3 Cassandra (étapes du TP, théorie, commandes du cours), 13 pour le cours Documents et le TP4 MongoDB, et 12 pour la POO Java.
-- **320 exercices** : 202 QCM (dont 77 questions de cours), 55 réponses à taper, 63 exercices de blocs.
-- **77 questions de cours ajoutées** : elles passent en tête de chaque leçon, avant les exercices techniques. Une pastille `Nouveau` signale les leçons déjà validées qui ont reçu ces questions.
+- **48 leçons** : 13 pour le TP3 Cassandra (étapes du TP, théorie, commandes du cours), 13 pour le cours Documents et le TP4 MongoDB, 12 pour la POO Java et 10 pour le Machine Learning.
+- **438 exercices** : 300 QCM (dont 97 questions de cours), 68 réponses à taper, 70 exercices de blocs.
+- **97 questions de cours ajoutées** : elles passent en tête de chaque leçon, avant les exercices techniques. Une pastille `Nouveau` signale les leçons déjà validées qui ont reçu ces questions.
 - **Sélecteur de cours** : en haut de l'accueil, un bouton ouvre la liste des cours. Le cours actif est sélectionné, les cours sans contenu sont marqués « Bientôt ». L'accueil, l'examen et la révision se limitent au cours choisi.
-- **Trois parcours** : Cassandra et Documents dans le cours NoSQL, et POO · Java dans le cours Java. Chaque parcours débloque ses leçons une à une, avec 5 cœurs par leçon.
+- **Quatre parcours** : Cassandra et Documents dans le cours NoSQL, POO · Java dans le cours Java, et ML · ECE Lyon dans le cours Machine Learning. Chaque parcours débloque ses leçons une à une, avec 5 cœurs par leçon.
+- **Machine Learning** : 10 leçons sur la carte de l’IA, les trois familles, le cycle d’un projet, la préparation, la régression, la classification, les arbres, K-Means, la validation croisée et le projet. Le contenu suit `CARTE_ML.pdf` et les séances S05R à S07R, en reprenant les bases des séances 1 à 4 (préparation, régression, classification) ; les notions retirées (ACP, score de silhouette, recherche d’hyperparamètres) ne sont pas exercées, et les forêts/boosting restent de la culture générale.
 - **Mode libre** : débloque toutes les leçons, même celles situées après une leçon non validée. Le réglage est conservé dans le navigateur.
 - **Examen blanc** : 20 questions tirées au hasard dans le cours sélectionné, note sur 20 et record personnel.
-- **Modes 100 % écrit / 100 % blocs** : un format qui s'applique aux questions des 38 modules, sans créer une session unique. Chaque module garde son nombre de questions ; les QCM deviennent des réponses à taper ou des mots à ordonner, les commandes changent de format. Réglable depuis les paramètres. L'examen blanc et la révision restent en format normal.
+- **Modes 100 % écrit / 100 % blocs** : un format qui s'applique aux questions des 48 modules, sans créer une session unique. Chaque module garde son nombre de questions ; les QCM deviennent des réponses à taper ou des mots à ordonner, les commandes changent de format. Réglable depuis les paramètres. L'examen blanc et la révision restent en format normal.
 - **Sauter une question** : le bouton rouge SKIP, à droite du bouton principal, affiche la correction, donne 0 point, envoie la question dans la révision et ne retire pas de cœur.
 - **Révision des erreurs** : les questions ratées du cours sélectionné reviennent dans une session dédiée.
 - **Scripts CQL et MQL** : une fois un parcours terminé, l'application génère le script complet correspondant, prêt à copier.
@@ -89,11 +90,11 @@ Le script échoue si un exercice n'a pas exactement un type de réponse, si un Q
 └── .nojekyll
 ```
 
-Les supports de cours (`machine learning/`) et les références visuelles (`ressources/`) restent locaux : ils sont ignorés par Git et ne sont pas chargés par l'application.
+Les références visuelles (`ressources/`) restent locales : elles sont ignorées par Git et ne sont pas chargées par l'application. Le contenu Machine Learning est intégré directement dans `index.html`.
 
 ## Modèle de contenu
 
-Les leçons vivent dans le tableau `L` de `index.html`. Chaque leçon a un nom, une icône, une liste d'exercices et un énoncé optionnel (« Énoncé du TP » pour NoSQL, « Rappel du cours » pour Java). Le champ optionnel `c` la rattache à un parcours ; sans lui, elle appartient au parcours Cassandra. Les parcours sont déclarés dans `TR` avec leur cours parent (`co`), et les cours dans `COURSES`. Le cours NoSQL regroupe Cassandra et Documents ; le cours Java porte le parcours POO · Java ; Machine Learning est déclaré mais n'a pas encore de leçons.
+Les leçons vivent dans le tableau `L` de `index.html`. Chaque leçon a un nom, une icône, une liste d'exercices et un énoncé optionnel (« Énoncé du TP » pour NoSQL, « Rappel du cours » pour Java et « Carte mémo » pour Machine Learning). Le champ optionnel `c` la rattache à un parcours ; sans lui, elle appartient au parcours Cassandra. Les parcours sont déclarés dans `TR` avec leur cours parent (`co`), et les cours dans `COURSES`. Le cours NoSQL regroupe Cassandra et Documents ; le cours Java porte le parcours POO · Java ; le cours Machine Learning porte le parcours ML · ECE Lyon.
 
 ```js
 {
@@ -151,13 +152,12 @@ Aucune variable d'environnement, aucun secret et aucune étape de build ne sont 
 
 ## Limites connues
 
-- Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`) ; les QCM ajoutés, côté Cassandra, Documents et Java, varient les positions. Les options sont mélangées à l'affichage.
+- Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`) ; les QCM ajoutés, côté Cassandra, Documents, Java et Machine Learning, varient les positions. Les options sont mélangées à l'affichage.
 - Le format 100 % écrit / 100 % blocs convertit les questions des leçons à la volée : un QCM devient une réponse à taper ou des mots à ordonner, une commande change de format. L'examen blanc et la révision restent en format normal.
 - Le mode libre débloque les leçons, pas les boutons « Mon script CQL/MQL », qui restent liés à la validation complète du parcours.
 - Le TP4 range les coordonnées GeoJSON en `[lat, lon]`, alors que le standard attend `[lon, lat]`. L'application suit l'ordre du TP et le rappelle dans les énoncés.
 - Les trois `INSERT` complets (stations, mesures, events) se reconstruisent par blocs et non en saisie libre : la comparaison de chaîne exacte est trop punitive sur des collections imbriquées. La saisie reste utilisée sur les `UPDATE`, `DELETE` et `SELECT`.
 - L'XP gagné pendant un examen blanc n'est pas ajouté au total permanent.
-- Le cours sans leçons (Machine Learning aujourd'hui) reste visible dans le sélecteur mais désactivé : son support est dans le dépôt, mais les leçons ne sont pas encore écrites.
 - Sur iPhone, l'application installée possède un stockage isolé de Safari : la progression se transfère avec un code `PLP1`.
 - Le service worker ne s'active qu'en `https` ou `localhost`. En `file://`, l'application fonctionne, mais sans installation ni cache hors ligne.
 - Les polices viennent de Google Fonts ; le rendu reste correct hors ligne grâce aux fallbacks, et les fichiers déjà visités sont mis en cache par le service worker.

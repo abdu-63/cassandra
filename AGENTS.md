@@ -4,7 +4,7 @@ Consignes pour les agents de code qui travaillent sur ce dépôt. Lire ce fichie
 
 ## 1. Mission
 
-`index.html` est Poulpo, une application d'entraînement au TP3 Cassandra (EcoTrack), au cours 4 sur le modèle document, au TP4 MongoDB et à la POO Java. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate. Un sélecteur de cours en haut de l'accueil permet de passer à Java ou Machine Learning ; un cours sans leçons reste visible mais marqué « Bientôt ».
+`index.html` est Poulpo, une application d'entraînement au TP3 Cassandra (EcoTrack), au cours 4 sur le modèle document, au TP4 MongoDB, à la POO Java et au cours Machine Learning. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate. Un sélecteur de cours en haut de l'accueil permet de passer d'un cours à l'autre ; un cours sans leçons reste visible mais marqué « Bientôt ».
 
 Le public est francophone, principalement étudiant. Le ton est direct, encourageant, tutoyé. Le contenu technique doit rester exact : une requête CQL ou MQL fausse est un bug plus grave qu'un bouton mal aligné.
 
@@ -19,7 +19,7 @@ Le public est francophone, principalement étudiant. Le ton est direct, encourag
 7. **Échapper le texte dynamique.** Tout contenu affiché via `innerHTML` qui ne vient pas d'une constante de confiance doit passer par `esc()`. Cela inclut les réponses tapées, les codes importés et les messages d'erreur.
 8. **Vérifier avant de rendre.** Lancer `node scripts/verify.mjs`, puis dérouler la checklist manuelle de la section 11.
 9. **Ne pas committer `.DS_Store`.** Le fichier est ignoré et a été retiré de l'index Git.
-10. **Ne pas inventer de contenu CQL ou MQL.** Si une commande, un type ou une contrainte n'est pas certain, le signaler au lieu de compléter au hasard.
+10. **Ne pas inventer de contenu CQL, MQL, Java ou Python/scikit-learn.** Si une commande, un type, une contrainte ou un paramètre n'est pas certain, le signaler au lieu de compléter au hasard.
 
 ## 3. Carte du dépôt
 
@@ -28,7 +28,6 @@ index.html              application complète
 manifest.webmanifest    manifeste PWA (nom, icônes, mode standalone)
 sw.js                   service worker (cache hors ligne de la coque)
 icons/                  icônes PWA, maskable et apple-touch-icon
-machine learning/       supports du cours Machine Learning (local, ignoré par Git)
 ressources/             références visuelles (local, ignoré par Git)
 scripts/verify.mjs      vérification statique (Node, zéro dépendance)
 AGENTS.md               ce fichier
@@ -95,9 +94,9 @@ Il n'y a pas de modules : les fonctions sont globales et appelées par des attri
 
 `nv` est la version de contenu de la leçon : `max(cv)` de ses questions de cours. Il sert à afficher la pastille `Nouveau` et ne se stocke pas dans `L`.
 
-Le champ `c` est un identifiant de parcours déclaré dans `TR`. Le cours parent est porté par `TR[i].co` : `nosql` pour `cassandra` et `mongo`, `java` pour `java`. Une leçon sans `c` appartient au parcours `cassandra`.
+Le champ `c` est un identifiant de parcours déclaré dans `TR`. Le cours parent est porté par `TR[i].co` : `nosql` pour `cassandra` et `mongo`, `java` pour `java`, `ml` pour `ml`. Une leçon sans `c` appartient au parcours `cassandra`.
 
-`sp` est un fragment HTML affiché dans un panneau repliable au-dessus de l'exercice. Il est défini dans le tableau `SP`, à la même position que la leçon. Chaque leçon qui contient un exercice de blocs ou de saisie doit avoir un énoncé : il porte les colonnes, les types et les valeurs que la question ne répète pas. Le panneau s'intitule « Énoncé du TP » pour NoSQL et « Rappel du cours » pour Java (`spCard`).
+`sp` est un fragment HTML affiché dans un panneau repliable au-dessus de l'exercice. Il est défini dans le tableau `SP`, à la même position que la leçon. Chaque leçon qui contient un exercice de blocs ou de saisie doit avoir un énoncé : il porte les colonnes, les types et les valeurs que la question ne répète pas. Le panneau s'intitule « Énoncé du TP » pour NoSQL, « Rappel du cours » pour Java et « Carte mémo » pour Machine Learning (`spCard`).
 
 ### 5.2 Exercice
 
@@ -143,7 +142,7 @@ Conséquences :
 - `spCard` retrouve l'énoncé avec `parseInt(ex.id)`, donc l'identifiant doit commencer par l'index de la leçon.
 - **Ajouter une leçon à la fin** est sûr. **Ajouter un exercice à la fin d'une leçon** est sûr. **Insérer au milieu** décale tous les identifiants suivants et invalide la progression existante.
 - Une question de cours ajoutée à la fin d'une leçon existante ne décale rien : elle est réordonnée au début par `start()`. Si la leçon était déjà vue, la pastille `Nouveau` revient grâce à `P.seen`.
-- `L` est découpé en parcours : `cassandra` (défaut), `mongo` (`c: "mongo"`) et `java` (`c: "java"`), rattachés à leurs cours. Le déblocage est calculé par parcours, mais les identifiants restent globaux.
+- `L` est découpé en parcours : `cassandra` (défaut), `mongo` (`c: "mongo"`), `java` (`c: "java"`) et `ml` (`c: "ml"`), rattachés à leurs cours. Le déblocage est calculé par parcours, mais les identifiants restent globaux.
 - Les numéros affichés dans le parcours (`1.`, `2.`…) sont relatifs au cours sélectionné ; ils ne doivent pas être confondus avec l'index global d'une leçon.
 - Si une insertion au milieu est indispensable : incrémenter `VERSION`, prévoir une migration de `P.done` et `P.wr`, ou assumer une remise à zéro. Documenter le choix.
 
@@ -169,6 +168,7 @@ Toute leçon ajoutée doit avoir une entrée `SP` au même index, même si elle 
 
 ```js
 {k:"cassandra",n:"Cassandra · TP3",co:"nosql"},
+{k:"ml",n:"ML · ECE Lyon",co:"ml"},
 {k:"java",n:"POO · Java",co:"java"}
 ```
 
@@ -432,6 +432,9 @@ Le script vérifie :
 25. Après un premier chargement en `http(s)`, couper le réseau et recharger : l'application s'ouvre encore.
 26. Sur iPhone, Partager › « Sur l'écran d'accueil » installe l'icône et le lancement est en plein écran. Le stockage de l'app installée étant isolé de Safari, la progression se transfère avec un code `PLP1`.
 27. Le cours Java affiche 12 leçons dans le parcours POO · Java ; l'examen blanc et la révision ne tirent que ses questions, et les panneaux « Rappel du cours » s'ouvrent sur les exercices de saisie et de blocs.
+28. Le cours Machine Learning affiche 10 leçons dans le parcours ML · ECE Lyon ; l'examen blanc et la révision ne tirent que ses questions.
+29. Les panneaux « Carte mémo » s'ouvrent sur les exercices de saisie et de blocs du cours Machine Learning ; les QCM n'en affichent pas, et le script CQL/MQL n'apparaît pas dans ce cours.
+30. La carte mémo du projet résume le cycle en cinq étapes ; le cours détaillé peut en mentionner huit, sans que les exercices ne se contredisent.
 
 ## 12. Skills du projet
 
@@ -459,7 +462,7 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 
 ## 13. Pièges connus et dette
 
-- **QCM anciens** : les anciens QCM du parcours Cassandra ont `a: 0`. Les QCM ajoutés, côté Cassandra comme côté Documents, varient les positions ; toutes les options sont mélangées au rendu.
+- **QCM anciens** : les anciens QCM du parcours Cassandra ont `a: 0`. Les QCM ajoutés, côté Cassandra, Documents, Java et Machine Learning, varient les positions ; toutes les options sont mélangées au rendu.
 - **XP d'examen** : `check()` incrémente `S.xp`, mais `finish()` ne l'ajoute pas à `P.xp` pour un examen. Le total permanent ne bouge donc pas pendant un examen blanc.
 - **`ans()` et les variantes** : pour une saisie, `ans()` renvoie la première variante acceptée. L'indice affiché prend les trois premiers mots de cette variante. Ordonner les variantes en conséquence.
 - **`nz()` supprime tous les espaces** : `SELECT*FROM` passerait la comparaison. C'est tolérant et volontaire ; ne pas s'appuyer dessus pour valider une syntaxe CQL.
@@ -473,7 +476,8 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 - **Mode libre** : il débloque les leçons, pas les boutons « Mon script CQL/MQL », qui restent liés à la validation complète du parcours.
 - **Skip** : en leçon, une question passée compte 0 et part dans la révision, mais ne retire pas de cœur. En examen, elle compte comme une erreur.
 - **Modes convertis** : les questions des leçons en format 100 % écrit / 100 % blocs sont générées au runtime par `fmtEx` (QCM vers saisie ou mots, commandes vers l'autre format). L'examen et la révision ne sont pas convertis. Le contenu dérivé n'est pas contrôlé par `verify.mjs`, qui ne lit que `L`.
-- **Cours sans leçons** : `hasLessons()` décide de la disponibilité. Ne pas rendre un cours vide sélectionnable ; le sélecteur affiche « Bientôt » et un état désactivé.
+- **Cours sans leçons** : `hasLessons()` décide de la disponibilité. Ne pas rendre un cours vide sélectionnable ; le sélecteur affiche « Bientôt » et un état désactivé. Les trois cours actuels ont du contenu.
+- **Carte mémo ML** : `CARTE_ML.pdf` résume le cycle en cinq étapes, tandis que la séance 1 en détaille huit. Les exercices suivent la carte mémo et les séances 1 à 7 ; les fiches plus détaillées (ROC, moyennes macro/weighted, forêts, boosting) restent hors du parcours principal ou en culture générale.
 - **Numérotation** : `home()` calcule `pos` à partir des leçons du cours. Ne pas revenir à `k+1` avec l'index global, sinon Java commencerait au numéro 27.
 - **Record d'examen** : `P.best` reste global à l'application, même si l'examen ne tire que des questions du cours sélectionné.
 

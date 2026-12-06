@@ -2,7 +2,7 @@
 
 Ces skills sont une copie locale de skills globaux, choisie pour ce projet et versionnée avec le dépôt. Ils sont découverts automatiquement par OpenCode (`.agents/skills` est une source de compatibilité projet) et suivent la même convention que `.claude/skills`.
 
-Le projet est **Poulpo**, l'application d'entraînement au TP3 Cassandra, au cours Documents et au TP4 MongoDB.
+Le projet est **Poulpo**, l'application d'entraînement au TP3 Cassandra, au cours Documents, au TP4 MongoDB, à la POO Java et au Machine Learning.
 
 Les copies locales ont priorité sur les skills globaux de même identifiant. Les skills globaux non copiés restent disponibles.
 

@@ -37,8 +37,7 @@ coverage/
 .env.*
 !.env.example
 
-# Supports de cours et références locales (hors dépôt)
-/machine learning/
+# Références locales (hors dépôt)
 /ressources/
 
 # Test and browser artifacts

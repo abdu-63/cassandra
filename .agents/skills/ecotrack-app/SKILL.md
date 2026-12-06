@@ -1,11 +1,11 @@
 ---
 name: ecotrack-app
-description: Use whenever editing index.html in this repository — adding or fixing lessons and exercises, changing the Duolingo-style interface, persistence and localStorage, PLP1 backup codes (ancien ECO1), exam mode, drag-and-drop, or the Cassandra TP3 content. Load it before any content change so exercise IDs and saved progress stay valid.
+description: Use whenever editing index.html in this repository — adding or fixing lessons and exercises, changing the Duolingo-style interface, persistence and localStorage, PLP1 backup codes (ancien ECO1), exam mode, drag-and-drop, or the Cassandra TP3 and Machine Learning content. Load it before any content change so exercise IDs and saved progress stay valid.
 ---
 
 # Poulpo App
 
-Poulpo, application d'entraînement au TP3 Cassandra (EcoTrack), au cours NoSQL et à la POO Java, dans un seul `index.html`. Un sélecteur de cours en haut de l'accueil permet de passer à Java ; Machine Learning reste marqué « Bientôt » tant qu'il n'a pas de leçons. Lire `AGENTS.md` à la racine du dépôt avant une modification de structure.
+Poulpo, application d'entraînement au TP3 Cassandra (EcoTrack), au cours NoSQL, à la POO Java et au Machine Learning, dans un seul `index.html`. Un sélecteur de cours en haut de l'accueil permet de passer d'un cours à l'autre. Lire `AGENTS.md` à la racine du dépôt avant une modification de structure.
 
 ## Invariants
 
@@ -16,7 +16,7 @@ Poulpo, application d'entraînement au TP3 Cassandra (EcoTrack), au cours NoSQL 
 - `innerHTML` est le rendu ; échapper toute donnée dynamique avec `esc()`.
 - `P.done` est indexé par leçon, `P.wr` par identifiant d'exercice.
 - Les identifiants valent `lessonIndex-exerciseIndex` (0-based), calculés par position.
-- `SP` est un tableau parallèle à `L` pour les énoncés de TP et les rappels de cours.
+- `SP` est un tableau parallèle à `L` pour les énoncés de TP, les rappels de cours et les cartes mémo.
 - `COURSES` liste les cours du sélecteur ; `TR` rattache chaque parcours à un cours (`co`).
 - Un cours sans leçon reste visible mais désactivé, marqué « Bientôt ».
 - Ne pas renommer `cassduo` ou `cassduo_ui` sans migration (noms historiques conservés).
@@ -34,7 +34,7 @@ Poulpo, application d'entraînement au TP3 Cassandra (EcoTrack), au cours NoSQL 
 | `function home` / `openCourses` / `show` / `settings` | vues |
 | `function check` / `next` / `finish` | moteur d'exercice |
 | `function makeCode` / `parseCode` / `mergeCode` | sauvegarde `PLP1` (ancien `ECO1` accepté) |
-| `var SP=[` | énoncés de TP et rappels de cours |
+| `var SP=[` | énoncés de TP, rappels de cours et cartes mémo |
 | `function drBegin` / `drMove` / `drDrop` | glisser-déposer |
 
 ## Formes d'exercice
@@ -59,7 +59,7 @@ Une seule forme par exercice. `b` est ordonné et joint par des espaces. `x` est
 3. Pour une leçon : l'ajouter à la fin de `L` avec le bon parcours (`c`), puis ajouter `SP` au même index (`null` autorisé).
 4. Pour un cours : ajouter `COURSES`, le parcours dans `TR` et les leçons taguées ; il devient sélectionnable dès qu'il a des leçons.
 5. Écrire un `q` autosuffisant, un `e` factuel, et varier la position de la bonne réponse d'un QCM.
-6. Vérifier la réponse CQL, MQL ou Java à la main.
+6. Vérifier la réponse CQL, MQL, Java ou Python/scikit-learn à la main.
 7. Lancer `node scripts/verify.mjs`.
 8. Tester dans le navigateur : clair/sombre, 320 px, clavier, persistance, rechargement.
 
@@ -75,7 +75,8 @@ Le script contrôle la syntaxe du script inline, la structure de `L`, les types 
 ## Dette connue
 
 - Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`). Varier les positions des nouveaux ou mélanger les options avec remappage de `a`.
-- Un cours vide (Machine Learning) ne doit pas devenir sélectionnable : `hasLessons()` pilote la disponibilité.
+- Un cours vide ne doit pas devenir sélectionnable : `hasLessons()` pilote la disponibilité.
+- Le cours Machine Learning suit `CARTE_ML.pdf` et les séances S05R à S07R ; les notions retirées (ACP, silhouette, recherche d'hyperparamètres) ne sont pas exercées, et les forêts/boosting restent de la culture générale.
 - L'XP d'un examen blanc n'est pas ajouté à `P.xp`.
 - `nz()` supprime tous les espaces : la comparaison est tolérante, pas un validateur CQL.
 - La coque PWA (manifeste, service worker, icônes) est décrite dans `AGENTS.md` ; le cache `poulpo-v<N>` doit suivre `VERSION`. Pas de test navigateur automatisé.
