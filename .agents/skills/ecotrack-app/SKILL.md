@@ -5,18 +5,18 @@ description: Use whenever editing index.html in this repository — adding or fi
 
 # Poulpo App
 
-Poulpo, application d'entraînement au TP3 Cassandra (EcoTrack) et au cours NoSQL, dans un seul `index.html`. Un sélecteur de cours en haut de l'accueil permet de passer à Java ou Machine Learning dès que leur contenu existe. Lire `AGENTS.md` à la racine du dépôt avant une modification de structure.
+Poulpo, application d'entraînement au TP3 Cassandra (EcoTrack), au cours NoSQL et à la POO Java, dans un seul `index.html`. Un sélecteur de cours en haut de l'accueil permet de passer à Java ; Machine Learning reste marqué « Bientôt » tant qu'il n'a pas de leçons. Lire `AGENTS.md` à la racine du dépôt avant une modification de structure.
 
 ## Invariants
 
-- Un seul fichier applicatif. Pas de build, pas de framework, pas de dépendance, pas de CSS/JS séparé.
+- Un seul fichier applicatif, plus la coque PWA (`manifest.webmanifest`, `sw.js`, `icons/`). Pas de build, pas de framework, pas de dépendance, pas de CSS/JS applicatif séparé.
 - L'application doit fonctionner en `file://` et sur un hébergement statique.
 - Interface en français, ton tutoyé, mots-clés CQL en majuscules.
 - Script en style ES5 : `var`, fonctions nommées, concaténation de chaînes.
 - `innerHTML` est le rendu ; échapper toute donnée dynamique avec `esc()`.
 - `P.done` est indexé par leçon, `P.wr` par identifiant d'exercice.
 - Les identifiants valent `lessonIndex-exerciseIndex` (0-based), calculés par position.
-- `SP` est un tableau parallèle à `L` pour les énoncés de TP.
+- `SP` est un tableau parallèle à `L` pour les énoncés de TP et les rappels de cours.
 - `COURSES` liste les cours du sélecteur ; `TR` rattache chaque parcours à un cours (`co`).
 - Un cours sans leçon reste visible mais désactivé, marqué « Bientôt ».
 - Ne pas renommer `cassduo` ou `cassduo_ui` sans migration (noms historiques conservés).
@@ -34,7 +34,7 @@ Poulpo, application d'entraînement au TP3 Cassandra (EcoTrack) et au cours NoSQ
 | `function home` / `openCourses` / `show` / `settings` | vues |
 | `function check` / `next` / `finish` | moteur d'exercice |
 | `function makeCode` / `parseCode` / `mergeCode` | sauvegarde `PLP1` (ancien `ECO1` accepté) |
-| `var SP=[` | énoncés de TP |
+| `var SP=[` | énoncés de TP et rappels de cours |
 | `function drBegin` / `drMove` / `drDrop` | glisser-déposer |
 
 ## Formes d'exercice
@@ -59,7 +59,7 @@ Une seule forme par exercice. `b` est ordonné et joint par des espaces. `x` est
 3. Pour une leçon : l'ajouter à la fin de `L` avec le bon parcours (`c`), puis ajouter `SP` au même index (`null` autorisé).
 4. Pour un cours : ajouter `COURSES`, le parcours dans `TR` et les leçons taguées ; il devient sélectionnable dès qu'il a des leçons.
 5. Écrire un `q` autosuffisant, un `e` factuel, et varier la position de la bonne réponse d'un QCM.
-6. Vérifier la réponse CQL à la main.
+6. Vérifier la réponse CQL, MQL ou Java à la main.
 7. Lancer `node scripts/verify.mjs`.
 8. Tester dans le navigateur : clair/sombre, 320 px, clavier, persistance, rechargement.
 
@@ -75,10 +75,10 @@ Le script contrôle la syntaxe du script inline, la structure de `L`, les types 
 ## Dette connue
 
 - Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`). Varier les positions des nouveaux ou mélanger les options avec remappage de `a`.
-- Un cours vide (Java, Machine Learning) ne doit pas devenir sélectionnable : `hasLessons()` pilote la disponibilité.
+- Un cours vide (Machine Learning) ne doit pas devenir sélectionnable : `hasLessons()` pilote la disponibilité.
 - L'XP d'un examen blanc n'est pas ajouté à `P.xp`.
 - `nz()` supprime tous les espaces : la comparaison est tolérante, pas un validateur CQL.
-- Pas de service worker, pas de manifeste, pas de test navigateur automatisé.
+- La coque PWA (manifeste, service worker, icônes) est décrite dans `AGENTS.md` ; le cache `poulpo-v<N>` doit suivre `VERSION`. Pas de test navigateur automatisé.
 
 ## Skills à charger avec celui-ci
 

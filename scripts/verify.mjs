@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Static checks for the single-file app. No dependencies, no DOM needed.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -24,6 +24,16 @@ function check(label, fn) {
 
 function fail(message) {
   throw new Error(message);
+}
+
+function pngSize(file) {
+  const path = resolve(root, file);
+  if (!existsSync(path)) fail(`fichier PNG manquant : ${file}`);
+  const buffer = readFileSync(path);
+  if (buffer.length < 24 || buffer.toString("ascii", 1, 4) !== "PNG") {
+    fail(`${file} n'est pas un PNG valide`);
+  }
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
 check("HTML : doctype", () => {
@@ -190,10 +200,92 @@ check("Runtime : clés de stockage", () => {
   if (!script.includes("data/users/")) fail("chemin cloud data/users/ introuvable");
 });
 
+let version = null;
+
 check("Runtime : version", () => {
   const match = script.match(/var VERSION=(\d+);/);
   if (!match) fail("constante VERSION introuvable");
   if (!Number.isInteger(Number(match[1])) || Number(match[1]) < 1) fail("VERSION doit être un entier positif");
+  version = Number(match[1]);
+});
+
+check("PWA : manifeste", () => {
+  if (!/<link\s+rel="manifest"\s+href="manifest\.webmanifest"/i.test(html)) {
+    fail('lien <link rel="manifest" href="manifest.webmanifest"> manquant');
+  }
+  const manifestPath = resolve(root, "manifest.webmanifest");
+  if (!existsSync(manifestPath)) fail("manifest.webmanifest manquant");
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch (error) {
+    fail(`manifest.webmanifest invalide — ${error.message}`);
+  }
+  if (manifest.name !== "Poulpo") fail('name doit valoir "Poulpo"');
+  if (manifest.short_name !== "Poulpo") fail('short_name doit valoir "Poulpo"');
+  if (manifest.lang !== "fr") fail('lang doit valoir "fr"');
+  if (manifest.start_url !== "./") fail('start_url doit valoir "./"');
+  if (manifest.scope !== "./") fail('scope doit valoir "./"');
+  if (manifest.display !== "standalone") fail('display doit valoir "standalone"');
+  if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) fail("icons manquants");
+
+  const sizes = new Set();
+  let maskable = false;
+  manifest.icons.forEach((icon, index) => {
+    if (!icon || typeof icon.src !== "string" || !icon.src) fail(`icône ${index} sans src`);
+    if (icon.type !== "image/png") fail(`icône ${index} : type image/png attendu`);
+    if (!/^\d+x\d+$/.test(icon.sizes || "")) fail(`icône ${index} : sizes invalide`);
+    const actual = pngSize(icon.src);
+    const [width, height] = icon.sizes.split("x").map(Number);
+    if (actual.width !== width || actual.height !== height) {
+      fail(`${icon.src} fait ${actual.width}x${actual.height}, annoncé ${icon.sizes}`);
+    }
+    sizes.add(icon.sizes);
+    if (icon.purpose === "maskable") maskable = true;
+  });
+  if (!sizes.has("192x192")) fail("icône 192x192 manquante");
+  if (!sizes.has("512x512")) fail("icône 512x512 manquante");
+  if (!maskable) fail("icône maskable manquante");
+});
+
+check("PWA : icône iOS", () => {
+  const match = html.match(/<link\s+rel="apple-touch-icon"[^>]*href="([^"]+)"/i);
+  if (!match) fail("lien apple-touch-icon manquant");
+  if (!/\.png$/i.test(match[1])) fail("apple-touch-icon doit être un PNG");
+  const size = pngSize(match[1]);
+  if (size.width !== 180 || size.height !== 180) {
+    fail(`${match[1]} doit faire 180x180, trouvé ${size.width}x${size.height}`);
+  }
+});
+
+check("PWA : métadonnées iOS", () => {
+  const required = [
+    ["mobile-web-app-capable", "yes"],
+    ["apple-mobile-web-app-capable", "yes"],
+    ["apple-mobile-web-app-status-bar-style", "default"],
+    ["apple-mobile-web-app-title", "Poulpo"],
+    ["application-name", "Poulpo"],
+  ];
+  required.forEach(([name, content]) => {
+    const pattern = new RegExp(`<meta\\s+name="${name}"\\s+content="${content}"`, "i");
+    if (!pattern.test(html)) fail(`meta ${name}="${content}" manquante`);
+  });
+});
+
+check("PWA : service worker", () => {
+  const swPath = resolve(root, "sw.js");
+  if (!existsSync(swPath)) fail("sw.js manquant");
+  const sw = readFileSync(swPath, "utf8");
+  new vm.Script(sw, { filename: "sw.js" });
+  if (version == null) fail("VERSION indisponible");
+  if (!sw.includes(`"poulpo-v${version}"`)) fail(`cache "poulpo-v${version}" attendu dans sw.js`);
+  ["install", "activate", "fetch"].forEach((name) => {
+    if (!sw.includes(`addEventListener("${name}"`)) fail(`écouteur ${name} manquant dans sw.js`);
+  });
+  if (!sw.includes('caches.match("./index.html")')) fail("repli hors ligne de index.html manquant");
+  if (!script.includes('navigator.serviceWorker.register("sw.js")')) {
+    fail("enregistrement du service worker manquant dans index.html");
+  }
 });
 
 check("Sécurité : pas d'évaluation dynamique", () => {

@@ -4,15 +4,15 @@ Consignes pour les agents de code qui travaillent sur ce dépôt. Lire ce fichie
 
 ## 1. Mission
 
-`index.html` est Poulpo, une application d'entraînement au TP3 Cassandra (EcoTrack), au cours 4 sur le modèle document et au TP4 MongoDB. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate. Un sélecteur de cours en haut de l'accueil permet de passer à Java ou Machine Learning ; tant qu'un cours n'a pas de leçons, il reste visible mais marqué « Bientôt ».
+`index.html` est Poulpo, une application d'entraînement au TP3 Cassandra (EcoTrack), au cours 4 sur le modèle document, au TP4 MongoDB et à la POO Java. L'interface reprend les codes de Duolingo : parcours de leçons, cœurs, XP, série, examen blanc, correction immédiate. Un sélecteur de cours en haut de l'accueil permet de passer à Java ou Machine Learning ; un cours sans leçons reste visible mais marqué « Bientôt ».
 
 Le public est francophone, principalement étudiant. Le ton est direct, encourageant, tutoyé. Le contenu technique doit rester exact : une requête CQL ou MQL fausse est un bug plus grave qu'un bouton mal aligné.
 
 ## 2. Règles d'or
 
-1. **Un seul fichier applicatif.** Tout le HTML, le CSS, le JavaScript et le contenu vivent dans `index.html`. Ne pas introduire de bundler, de framework, de module ES, de dépendance npm ni de fichier CSS/JS séparé.
-2. **Zéro build.** L'application doit continuer à fonctionner en ouvrant `index.html` directement et sur un hébergement statique.
-3. **Pas de réseau obligatoire.** Les seules ressources externes sont les polices Google Fonts et, optionnellement, l'API `window.claude` quand la page est hébergée dans un artifact claude.ai. Ne pas ajouter d'analytics, de CDN JavaScript ou de tracker.
+1. **Un seul fichier applicatif.** Tout le HTML, le CSS, le JavaScript et le contenu vivent dans `index.html`. Seule exception : la coque PWA (`manifest.webmanifest`, `sw.js`, `icons/`), qui ne porte ni logique métier ni contenu. Ne pas introduire de bundler, de framework, de module ES, de dépendance npm ni de fichier CSS/JS applicatif séparé.
+2. **Zéro build.** L'application doit continuer à fonctionner en ouvrant `index.html` directement et sur un hébergement statique. Le manifeste et le service worker ne s'activent qu'en `http(s)` ; en `file://`, l'application reste utilisable, sans installation ni cache hors ligne.
+3. **Pas de réseau obligatoire.** Les seules ressources externes sont les polices Google Fonts et, optionnellement, l'API `window.claude` quand la page est hébergée dans un artifact claude.ai. La coque PWA est mise en cache par le service worker. Ne pas ajouter d'analytics, de CDN JavaScript ou de tracker.
 4. **Français d'abord.** Toute l'interface, les questions, les explications et les messages sont en français. Les mots-clés CQL restent en majuscules (`SELECT`, `INSERT`, `PRIMARY KEY`) ; les opérateurs MQL gardent leur notation (`$set`, `$group`).
 5. **ES5 par défaut.** Le script existant utilise `var`, des déclarations `function` et de la concaténation de chaînes. Garder ce style pour la cohérence et la compatibilité. Les API navigateur modernes (`closest`, `Math.hypot`, `Object.assign`, `Promise`, Pointer Events) sont autorisées.
 6. **Ne pas casser la progression sauvegardée.** Les clés `localStorage`, le schéma de `P` et les identifiants d'exercices sont un contrat. Toute modification de structure exige une migration ou une remise à zéro explicite.
@@ -25,6 +25,9 @@ Le public est francophone, principalement étudiant. Le ton est direct, encourag
 
 ```text
 index.html              application complète
+manifest.webmanifest    manifeste PWA (nom, icônes, mode standalone)
+sw.js                   service worker (cache hors ligne de la coque)
+icons/                  icônes PWA, maskable et apple-touch-icon
 java/                   supports du cours Java (local, ignoré par Git)
 machine learning/       supports du cours Machine Learning (local, ignoré par Git)
 ressources/             références visuelles (local, ignoré par Git)
@@ -39,11 +42,24 @@ CONTRIBUTING.md         règles de contribution
 .github/workflows/      vérification automatique
 ```
 
+### 3.1 Coque PWA
+
+L'application s'installe sur l'écran d'accueil et se lance en mode `standalone`.
+
+- `manifest.webmanifest` : `name`/`short_name` « Poulpo », `start_url` et `scope` à `./` (compatible avec un sous-répertoire GitHub Pages), icônes 192, 512 et maskable.
+- `sw.js` : précache la coque (`index.html`, manifeste, icônes), sert les navigations en réseau d'abord puis `index.html` en cache, et met à jour les autres ressources en arrière-plan. Les polices Google sont mises en cache à la première visite.
+- `icons/icon.svg` et `icons/icon-maskable.svg` sont les sources. Les PNG sont générés à partir d'elles : fond vert plein, cylindre blanc, sans transparence. `apple-touch-icon-180.png` fait exactement 180 × 180.
+- Le `<head>` porte `rel="manifest"`, `rel="apple-touch-icon"` et les métadonnées iOS (`apple-mobile-web-app-capable`, titre, barre d'état `default`).
+- Le service worker est enregistré à la fin du script inline, uniquement en `http(s)`.
+- `VERSION` et le nom du cache `poulpo-v<N>` dans `sw.js` doivent rester alignés : `scripts/verify.mjs` le vérifie. Incrémenter les deux à chaque livraison visible, sinon une ancienne coque peut rester en cache.
+- Installation iPhone : ouvrir le site dans Safari, bouton Partager, « Sur l'écran d'accueil ». iOS isole le stockage de l'app installée de celui de Safari : pour transférer la progression, générer un code `PLP1` dans Safari puis l'importer dans l'app installée (Paramètres › Sauvegarde et appareils). Installer depuis le domaine final.
+- Installation Android : menu Chrome, « Installer l'application ».
+
 ## 4. Anatomie de `index.html`
 
 Le fichier suit cet ordre. Les repères sont des extraits de code, pas des numéros de ligne, car le fichier bouge.
 
-1. **`<head>`** : métadonnées, favicon SVG inline, préconnexion Google Fonts, feuille de style inline.
+1. **`<head>`** : métadonnées, favicon SVG inline, manifeste, icône iOS et métadonnées PWA, préconnexion Google Fonts, feuille de style inline.
 2. **CSS** : variables de design dans `:root`, thème sombre via `prefers-color-scheme`, composants (`.node`, `.chip`, `.opt`, `.foot`…), media query `prefers-reduced-motion`.
 3. **Corps** : `<div id="app"></div>` et un `<noscript>`.
 4. **Script inline**, dans cet ordre :
@@ -59,7 +75,7 @@ Le fichier suit cet ordre. Les repères sont des extraits de code, pas des numé
    - énoncés de TP : `var SP=[…]` puis `L.forEach(…)` qui attache `l.sp` ;
    - glisser-déposer : `DR`, `drBegin`, `drMove`, `drDrop` ;
    - clavier global ;
-   - amorçage : `applyUI(); home(); cloud();`.
+   - amorçage : enregistrement du service worker (si `http(s)`), puis `applyUI(); home(); cloud();`.
 
 Il n'y a pas de modules : les fonctions sont globales et appelées par des attributs `onclick="…"` dans le HTML généré. Renommer une fonction impose de mettre à jour ses appels inline.
 
@@ -80,9 +96,9 @@ Il n'y a pas de modules : les fonctions sont globales et appelées par des attri
 
 `nv` est la version de contenu de la leçon : `max(cv)` de ses questions de cours. Il sert à afficher la pastille `Nouveau` et ne se stocke pas dans `L`.
 
-Le champ `c` est un identifiant de parcours déclaré dans `TR`. Le cours parent est porté par `TR[i].co` : aujourd'hui `nosql` pour `cassandra` et `mongo`. Une leçon sans `c` appartient au parcours `cassandra`.
+Le champ `c` est un identifiant de parcours déclaré dans `TR`. Le cours parent est porté par `TR[i].co` : `nosql` pour `cassandra` et `mongo`, `java` pour `java`. Une leçon sans `c` appartient au parcours `cassandra`.
 
-`sp` est un fragment HTML affiché dans un panneau repliable au-dessus de l'exercice. Il est défini dans le tableau `SP`, à la même position que la leçon. Chaque leçon qui contient un exercice de blocs ou de saisie doit avoir un énoncé : il porte les colonnes, les types et les valeurs que la question ne répète pas.
+`sp` est un fragment HTML affiché dans un panneau repliable au-dessus de l'exercice. Il est défini dans le tableau `SP`, à la même position que la leçon. Chaque leçon qui contient un exercice de blocs ou de saisie doit avoir un énoncé : il porte les colonnes, les types et les valeurs que la question ne répète pas. Le panneau s'intitule « Énoncé du TP » pour NoSQL et « Rappel du cours » pour Java (`spCard`).
 
 ### 5.2 Exercice
 
@@ -109,8 +125,8 @@ Règles de contenu :
 - **QCM** : varier la position de la bonne réponse. Les anciens QCM du parcours Cassandra gardent `a: 0` et les options sont mélangées au rendu ; les QCM ajoutés varient les positions. Ne pas ajouter un nouveau QCM avec la réponse toujours en premier.
 - **Questions de cours** : ajouter `co: 1` et `cv: <version>`. `start()` les place en tête de la leçon, avant les exercices techniques. `cv` permet de re-signaler une leçon déjà vue sans décaler les identifiants.
 - **Saisie** : `t` accepte plusieurs orthographes si nécessaire (par exemple `43.30` et `43.3`). La comparaison `nz()` ignore la casse, les espaces, les guillemets typographiques et les points-virgules finaux. Pour une clause `WHERE … AND …`, l'ordre des deux conditions peut être inversé. Les QCM convertis en saisie passent par `nzLoose()`, qui ignore aussi les accents et la ponctuation de phrase.
-- **Blocs** : `b` doit produire une requête valide une fois les jetons joints par une espace. Les jetons incluent leur ponctuation (`"mesures",`, `");"`). `x` contient des jetons crédibles mais faux ; ils sont mélangés aux bons dans la banque.
-- **Explication** : courte, factuelle, elle explique la règle CQL, la règle MQL ou la contrainte du TP. Pas de remplissage.
+- **Blocs** : `b` doit produire une requête CQL, une commande MQL ou une instruction Java valide une fois les jetons joints par une espace. Les jetons incluent leur ponctuation (`"mesures",`, `");"`). `x` contient des jetons crédibles mais faux ; ils sont mélangés aux bons dans la banque.
+- **Explication** : courte, factuelle, elle explique la règle CQL, la règle MQL, la règle Java ou la contrainte du TP. Pas de remplissage.
 
 ### 5.3 Identifiants et stabilité
 
@@ -128,13 +144,13 @@ Conséquences :
 - `spCard` retrouve l'énoncé avec `parseInt(ex.id)`, donc l'identifiant doit commencer par l'index de la leçon.
 - **Ajouter une leçon à la fin** est sûr. **Ajouter un exercice à la fin d'une leçon** est sûr. **Insérer au milieu** décale tous les identifiants suivants et invalide la progression existante.
 - Une question de cours ajoutée à la fin d'une leçon existante ne décale rien : elle est réordonnée au début par `start()`. Si la leçon était déjà vue, la pastille `Nouveau` revient grâce à `P.seen`.
-- `L` est découpé en parcours : `cassandra` (défaut) et `mongo` (`c: "mongo"`), eux-mêmes rattachés à des cours. Le déblocage est calculé par parcours, mais les identifiants restent globaux.
+- `L` est découpé en parcours : `cassandra` (défaut), `mongo` (`c: "mongo"`) et `java` (`c: "java"`), rattachés à leurs cours. Le déblocage est calculé par parcours, mais les identifiants restent globaux.
 - Les numéros affichés dans le parcours (`1.`, `2.`…) sont relatifs au cours sélectionné ; ils ne doivent pas être confondus avec l'index global d'une leçon.
 - Si une insertion au milieu est indispensable : incrémenter `VERSION`, prévoir une migration de `P.done` et `P.wr`, ou assumer une remise à zéro. Documenter le choix.
 
 ### 5.4 Énoncés du TP (`SP`)
 
-`SP` est un tableau parallèle à `L`. Il contient du HTML (balises `<b>`, `<code>`, `<ul>`, `<li>`). Il est attaché aux leçons par :
+`SP` est un tableau parallèle à `L`. Il contient du HTML (balises `<b>`, `<code>`, `<ul>`, `<li>`), affiché en « Énoncé du TP » ou « Rappel du cours » selon le cours. Il est attaché aux leçons par :
 
 ```js
 L.forEach(function(l,i){l.sp=SP[i]});
@@ -154,6 +170,7 @@ Toute leçon ajoutée doit avoir une entrée `SP` au même index, même si elle 
 
 ```js
 {k:"cassandra",n:"Cassandra · TP3",co:"nosql"}
+{k:"java",n:"POO · Java",co:"java"}
 ```
 
 Fonctions utiles :
@@ -382,7 +399,8 @@ Le script vérifie :
 - la longueur de `SP` égale à celle de `L` ;
 - l'unicité des identifiants ;
 - des avertissements si tous les QCM ont `a: 0` ou si un `TODO` reste dans le fichier ;
-- des erreurs si `VERSION` est invalide ou si `eval` / `new Function` apparaît.
+- des erreurs si `VERSION` est invalide ou si `eval` / `new Function` apparaît ;
+- la coque PWA : manifeste JSON valide, icônes présentes aux bonnes dimensions, `apple-touch-icon` 180 × 180, métadonnées iOS, `sw.js` compilable, cache aligné sur `VERSION` et enregistrement du service worker dans `index.html`.
 
 ### Manuelle
 
@@ -411,6 +429,10 @@ Le script vérifie :
 21. Changer de cours met à jour le titre, les parcours, les compteurs, l'examen blanc et la révision ; le choix survit au rechargement.
 22. Le sélecteur se ferme au clic extérieur et avec `Échap`, le focus revient au bouton, et la page ne défile pas derrière.
 23. Un cours enregistré mais devenu vide (ou inconnu) retombe sur NoSQL au chargement.
+24. Le manifeste, les icônes et `sw.js` se chargent sans 404 ; `navigator.serviceWorker.ready` passe.
+25. Après un premier chargement en `http(s)`, couper le réseau et recharger : l'application s'ouvre encore.
+26. Sur iPhone, Partager › « Sur l'écran d'accueil » installe l'icône et le lancement est en plein écran. Le stockage de l'app installée étant isolé de Safari, la progression se transfère avec un code `PLP1`.
+27. Le cours Java affiche 12 leçons dans le parcours POO · Java ; l'examen blanc et la révision ne tirent que ses questions, et les panneaux « Rappel du cours » s'ouvrent sur les exercices de saisie et de blocs.
 
 ## 12. Skills du projet
 
@@ -443,8 +465,9 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 - **`ans()` et les variantes** : pour une saisie, `ans()` renvoie la première variante acceptée. L'indice affiché prend les trois premiers mots de cette variante. Ordonner les variantes en conséquence.
 - **`nz()` supprime tous les espaces** : `SELECT*FROM` passerait la comparaison. C'est tolérant et volontaire ; ne pas s'appuyer dessus pour valider une syntaxe CQL.
 - **`spCard` dépend de `parseInt(ex.id)`** : changer le format d'identifiant casse les énoncés de TP.
-- **Pas de service worker ni de manifeste** : pas d'installation PWA, pas de cache explicite.
-- **Polices distantes** : Google Fonts peut être bloqué ; les fallbacks système prennent le relais.
+- **Cache PWA** : `sw.js` précache la coque et sert les navigations en réseau d'abord. Incrémenter `VERSION` et `CACHE` ensemble ; `verify.mjs` refuse un cache désaligné.
+- **iOS** : l'installation passe par Safari › Partager › « Sur l'écran d'accueil ». La barre d'état reste en style `default` pour rester lisible dans les deux thèmes. Le service worker exige `https` ou `localhost`.
+- **Polices distantes** : Google Fonts peut être bloqué ; les fallbacks système prennent le relais. Une fois visitées, les polices sont mises en cache par le service worker.
 - **`VERSION`** : constante en haut du script, affichée dans les paramètres et le pied de page. L'incrémenter pour toute livraison visible.
 - **`.DS_Store`** : anciennement suivi par Git, désormais ignoré et retiré de l'index.
 - **Pas de tests navigateur automatisés** : la vérification est statique plus une checklist manuelle.
@@ -452,7 +475,7 @@ Charger un skill avec l'outil `skill` ou en le mentionnant `@skill-id`. Ne pas c
 - **Skip** : en leçon, une question passée compte 0 et part dans la révision, mais ne retire pas de cœur. En examen, elle compte comme une erreur.
 - **Modes convertis** : les questions des leçons en format 100 % écrit / 100 % blocs sont générées au runtime par `fmtEx` (QCM vers saisie ou mots, commandes vers l'autre format). L'examen et la révision ne sont pas convertis. Le contenu dérivé n'est pas contrôlé par `verify.mjs`, qui ne lit que `L`.
 - **Cours sans leçons** : `hasLessons()` décide de la disponibilité. Ne pas rendre un cours vide sélectionnable ; le sélecteur affiche « Bientôt » et un état désactivé.
-- **Numérotation** : `home()` calcule `pos` à partir des leçons du cours. Ne pas revenir à `k+1` avec l'index global, sinon Java commencerait au numéro 29.
+- **Numérotation** : `home()` calcule `pos` à partir des leçons du cours. Ne pas revenir à `k+1` avec l'index global, sinon Java commencerait au numéro 27.
 - **Record d'examen** : `P.best` reste global à l'application, même si l'examen ne tire que des questions du cours sélectionné.
 
 ## 14. Definition of done
@@ -467,4 +490,5 @@ Une modification est terminée quand :
 - la progression existante n'est pas cassée ;
 - le contenu CQL et MQL a été relu ;
 - `README.md` et `AGENTS.md` sont à jour si le modèle de contenu, les commandes ou les fonctionnalités changent ;
-- `VERSION` est incrémenté si le changement est visible pour l'utilisateur.
+- `VERSION` est incrémenté si le changement est visible pour l'utilisateur, et le cache `poulpo-v<N>` de `sw.js` suit ;
+- la PWA s'installe et se relance hors ligne sur un serveur `http(s)`.

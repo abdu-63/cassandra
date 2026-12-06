@@ -1,6 +1,6 @@
 # Contribuer
 
-Merci de vouloir améliorer Poulpo. Le projet est volontairement simple : un seul fichier, aucune dépendance, aucun build. Merci de garder cette contrainte.
+Merci de vouloir améliorer Poulpo. Le projet est volontairement simple : un seul fichier applicatif, aucune dépendance, aucun build. Une coque PWA minimale (manifeste, service worker, icônes) reste séparée pour permettre l'installation. Merci de garder cette contrainte.
 
 ## Avant de proposer une modification
 
@@ -16,12 +16,14 @@ Le contrôle doit passer. Il vérifie la syntaxe du script inline, la structure 
 - Une seule forme de réponse par exercice : QCM (`o` + `a`), saisie (`t`) ou blocs (`b` + `x`).
 - Pour une question de cours, ajouter `co: 1` et `cv: <version>` : elle sera affichée en tête de la leçon, avant les exercices techniques.
 - Ajouter un exercice à la fin d'une leçon, ou une leçon à la fin de la liste `L` : les identifiants dépendent de la position et la progression sauvegardée en dépend.
-- Ne pas inventer une commande CQL ou MQL. En cas de doute, ouvrir une issue avec la question plutôt que de compléter au hasard.
+- Ne pas inventer une commande CQL, une commande MQL ou un extrait Java. En cas de doute, ouvrir une issue avec la question plutôt que de compléter au hasard.
 - Vérifier les réponses à la main dans le navigateur, en thème clair et sombre, sur mobile et au clavier.
 
 ## Code
 
-- Tout reste dans `index.html`. Pas de framework, pas de bundler, pas de fichier CSS ou JS séparé.
+- Tout le code applicatif et le contenu restent dans `index.html`. Pas de framework, pas de bundler, pas de fichier CSS ou JS séparé. Seule exception : la coque PWA (`manifest.webmanifest`, `sw.js`, `icons/`).
+
+- Pour toute livraison visible, incrémenter `VERSION` dans `index.html` et le cache `poulpo-v<N>` dans `sw.js`. La vérification refuse un cache désaligné.
 - Garder le style existant : `var`, fonctions nommées, concaténation de chaînes.
 - Échapper avec `esc()` tout texte dynamique injecté dans `innerHTML`.
 - Ne pas renommer les clés `localStorage` (`cassduo`, `cassduo_ui`) sans migration.

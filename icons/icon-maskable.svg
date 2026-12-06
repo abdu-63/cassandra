@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Poulpo">
+  <rect width="1024" height="1024" fill="#58cc02"/>
+  <g transform="translate(512 512) scale(.8) translate(-512 -512)" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="512" cy="318" rx="236" ry="92"/>
+    <path d="M276 318v376c0 51 106 92 236 92s236-41 236-92V318"/>
+    <path d="M276 520c0 51 106 92 236 92s236-41 236-92"/>
+  </g>
+</svg>

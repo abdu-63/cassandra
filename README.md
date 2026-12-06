@@ -1,25 +1,26 @@
 # Poulpo
 
-Poulpo est une application web pour réviser le TP3 Cassandra (EcoTrack), le cours 4 sur le modèle document et le TP4 MongoDB, dans une interface façon Duolingo. Elle s'organise en cours : NoSQL aujourd'hui, Java et Machine Learning à venir. Un sélecteur en haut de l'accueil permet de changer de cours.
+Poulpo est une application web pour réviser le TP3 Cassandra (EcoTrack), le cours 4 sur le modèle document, le TP4 MongoDB et la POO Java, dans une interface façon Duolingo. Elle s'organise en cours : NoSQL et Java aujourd'hui, Machine Learning à venir. Un sélecteur en haut de l'accueil permet de changer de cours.
 
 L'application est en ligne sur [poulpo.vercel.app](https://poulpo.vercel.app).
 
-Tout tient dans un seul fichier : `index.html`. Pas de build, pas de dépendance, pas de framework, pas de serveur obligatoire.
+Tout tient dans un seul fichier : `index.html`. Pas de build, pas de dépendance, pas de framework, pas de serveur obligatoire. Une petite coque PWA (manifeste, service worker, icônes) permet de l'installer sur l'écran d'accueil et de la relancer hors ligne.
 
 ## Contenu
 
-- **26 leçons** : 13 pour le TP3 Cassandra (étapes du TP, théorie, commandes du cours) et 13 pour le cours Documents et le TP4 MongoDB.
-- **203 exercices** : 111 QCM (dont 52 questions de cours), 41 commandes à taper, 51 commandes à reconstruire par blocs.
-- **52 questions de cours ajoutées** : elles passent en tête de chaque leçon, avant les exercices techniques. Une pastille `Nouveau` signale les leçons déjà validées qui ont reçu ces questions.
+- **38 leçons** : 13 pour le TP3 Cassandra (étapes du TP, théorie, commandes du cours), 13 pour le cours Documents et le TP4 MongoDB, et 12 pour la POO Java.
+- **320 exercices** : 202 QCM (dont 77 questions de cours), 55 réponses à taper, 63 exercices de blocs.
+- **77 questions de cours ajoutées** : elles passent en tête de chaque leçon, avant les exercices techniques. Une pastille `Nouveau` signale les leçons déjà validées qui ont reçu ces questions.
 - **Sélecteur de cours** : en haut de l'accueil, un bouton ouvre la liste des cours. Le cours actif est sélectionné, les cours sans contenu sont marqués « Bientôt ». L'accueil, l'examen et la révision se limitent au cours choisi.
-- **Deux parcours dans le cours NoSQL** : Cassandra et Documents ; chaque parcours débloque ses leçons une à une, avec 5 cœurs par leçon.
+- **Trois parcours** : Cassandra et Documents dans le cours NoSQL, et POO · Java dans le cours Java. Chaque parcours débloque ses leçons une à une, avec 5 cœurs par leçon.
 - **Mode libre** : débloque toutes les leçons, même celles situées après une leçon non validée. Le réglage est conservé dans le navigateur.
 - **Examen blanc** : 20 questions tirées au hasard dans le cours sélectionné, note sur 20 et record personnel.
-- **Modes 100 % écrit / 100 % blocs** : un format qui s'applique aux questions des 26 modules, sans créer une session unique. Chaque module garde son nombre de questions ; les QCM deviennent des réponses à taper ou des mots à ordonner, les commandes changent de format. Réglable depuis l'accueil et les paramètres. L'examen blanc et la révision restent en format normal.
+- **Modes 100 % écrit / 100 % blocs** : un format qui s'applique aux questions des 38 modules, sans créer une session unique. Chaque module garde son nombre de questions ; les QCM deviennent des réponses à taper ou des mots à ordonner, les commandes changent de format. Réglable depuis l'accueil et les paramètres. L'examen blanc et la révision restent en format normal.
 - **Sauter une question** : le bouton rouge SKIP, à droite du bouton principal, affiche la correction, donne 0 point, envoie la question dans la révision et ne retire pas de cœur.
 - **Révision des erreurs** : les questions ratées du cours sélectionné reviennent dans une session dédiée.
 - **Scripts CQL et MQL** : une fois un parcours terminé, l'application génère le script complet correspondant, prêt à copier.
 - **Sauvegarde locale** : progression, XP, série et erreurs dans le navigateur.
+- **Installation PWA** : icône sur l'écran d'accueil, lancement en plein écran et démarrage hors ligne grâce au service worker.
 - **Transfert entre appareils** : code `PLP1…` à copier-coller, sans compte ni serveur. Les anciens codes `ECO1…` restent acceptés.
 - **Synchronisation cloud optionnelle** : si la page est hébergée dans un artifact claude.ai, la progression se synchronise via `window.claude`.
 - **Confort** : thème sombre automatique, taille de texte réglable, animations (confettis, blocs, cœurs, progression) réduites si demandé, navigation clavier et glisser-déposer tactile.
@@ -39,23 +40,40 @@ python3 -m http.server 8000
 # puis http://localhost:8000
 ```
 
-L'application fonctionne aussi hors ligne une fois la page chargée. Les polices Google Fonts ont des fallbacks système si le réseau est absent.
+Une fois chargée en `http(s)`, l'application se relance hors ligne grâce au service worker. En `file://`, elle fonctionne mais sans installation ni cache hors ligne. Les polices Google Fonts ont des fallbacks système si le réseau est absent.
+
+## Installer l'application
+
+**iPhone / iPad**
+
+1. Ouvrir [poulpo.vercel.app](https://poulpo.vercel.app) dans Safari.
+2. Toucher Partager, puis « Sur l'écran d'accueil » et « Ajouter ».
+3. Lancer Poulpo depuis l'icône : l'application s'ouvre en plein écran, sans barre d'adresse.
+
+**Android**
+
+Menu de Chrome, puis « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+
+L'application installée conserve sa progression dans son propre stockage. Sur iPhone, ce stockage est isolé de Safari : pour retrouver une progression existante, génère un code `PLP1` dans Safari (Paramètres › Sauvegarde et appareils), puis importe-le dans l'application installée. Une fois installée, l'application se met à jour à chaque lancement en ligne.
 
 ## Vérifier le contenu
 
-Un contrôle statique vérifie la syntaxe JavaScript, la structure des leçons, la cohérence des exercices, les clés de stockage et l'absence d'évaluation dynamique :
+Un contrôle statique vérifie la syntaxe JavaScript, la structure des leçons, la cohérence des exercices, les clés de stockage, la coque PWA et l'absence d'évaluation dynamique :
 
 ```sh
 node scripts/verify.mjs
 ```
 
-Le script échoue si un exercice n'a pas exactement un type de réponse, si un QCM pointe hors de ses options, si une réponse vide existe, si une question de cours n'est pas un QCM avec un `cv` valide, si le tableau des énoncés du TP ne correspond plus aux leçons, ou si la constante `VERSION` est absente ou invalide.
+Le script échoue si un exercice n'a pas exactement un type de réponse, si un QCM pointe hors de ses options, si une réponse vide existe, si une question de cours n'est pas un QCM avec un `cv` valide, si le tableau des énoncés et rappels ne correspond plus aux leçons, si la constante `VERSION` est absente ou invalide, ou si le cache du service worker ne suit pas `VERSION`.
 
 ## Structure
 
 ```text
 .
 ├── index.html              # application complète : HTML, CSS, JS et contenu
+├── manifest.webmanifest    # manifeste PWA : nom, icônes, mode standalone
+├── sw.js                   # service worker : cache hors ligne de la coque
+├── icons/                  # icônes PWA, maskable et apple-touch-icon
 ├── scripts/
 │   └── verify.mjs          # vérification statique du contenu
 ├── .agents/
@@ -75,7 +93,7 @@ Les supports de cours (`java/`, `machine learning/`) et les références visuell
 
 ## Modèle de contenu
 
-Les leçons vivent dans le tableau `L` de `index.html`. Chaque leçon a un nom, une icône, une liste d'exercices et un énoncé de TP optionnel. Le champ optionnel `c` la rattache à un parcours ; sans lui, elle appartient au parcours Cassandra. Les parcours sont déclarés dans `TR` avec leur cours parent (`co`), et les cours dans `COURSES`. Le cours NoSQL regroupe Cassandra et Documents ; Java et Machine Learning sont déclarés mais n'ont pas encore de leçons.
+Les leçons vivent dans le tableau `L` de `index.html`. Chaque leçon a un nom, une icône, une liste d'exercices et un énoncé optionnel (« Énoncé du TP » pour NoSQL, « Rappel du cours » pour Java). Le champ optionnel `c` la rattache à un parcours ; sans lui, elle appartient au parcours Cassandra. Les parcours sont déclarés dans `TR` avec leur cours parent (`co`), et les cours dans `COURSES`. Le cours NoSQL regroupe Cassandra et Documents ; le cours Java porte le parcours POO · Java ; Machine Learning est déclaré mais n'a pas encore de leçons.
 
 ```js
 {
@@ -116,7 +134,7 @@ Le code de sauvegarde `PLP1.<base64url>.<somme>` contient les leçons validées,
 
 ## Déploiement
 
-Le site est déployé sur Vercel : [poulpo.vercel.app](https://poulpo.vercel.app). Il est entièrement statique et peut aussi être servi depuis GitHub Pages, Netlify ou n'importe quel hébergeur de fichiers. Le fichier `.nojekyll` évite le traitement Jekyll sur GitHub Pages.
+Le site est déployé sur Vercel : [poulpo.vercel.app](https://poulpo.vercel.app). Il est entièrement statique et peut aussi être servi depuis GitHub Pages, Netlify ou n'importe quel hébergeur de fichiers. Le fichier `.nojekyll` évite le traitement Jekyll sur GitHub Pages. Le manifeste et le service worker sont servis tels quels : aucune configuration serveur particulière n'est nécessaire.
 
 Aucune variable d'environnement, aucun secret et aucune étape de build ne sont nécessaires.
 
@@ -133,15 +151,16 @@ Aucune variable d'environnement, aucun secret et aucune étape de build ne sont 
 
 ## Limites connues
 
-- Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`) ; les QCM ajoutés, côté Cassandra comme côté Documents, varient les positions. Les options sont mélangées à l'affichage.
+- Les anciens QCM du parcours Cassandra gardent leur réponse en position 0 (`a: 0`) ; les QCM ajoutés, côté Cassandra, Documents et Java, varient les positions. Les options sont mélangées à l'affichage.
 - Le format 100 % écrit / 100 % blocs convertit les questions des leçons à la volée : un QCM devient une réponse à taper ou des mots à ordonner, une commande change de format. L'examen blanc et la révision restent en format normal.
 - Le mode libre débloque les leçons, pas les boutons « Mon script CQL/MQL », qui restent liés à la validation complète du parcours.
 - Le TP4 range les coordonnées GeoJSON en `[lat, lon]`, alors que le standard attend `[lon, lat]`. L'application suit l'ordre du TP et le rappelle dans les énoncés.
 - Les trois `INSERT` complets (stations, mesures, events) se reconstruisent par blocs et non en saisie libre : la comparaison de chaîne exacte est trop punitive sur des collections imbriquées. La saisie reste utilisée sur les `UPDATE`, `DELETE` et `SELECT`.
 - L'XP gagné pendant un examen blanc n'est pas ajouté au total permanent.
-- Les cours sans leçons (Java et Machine Learning aujourd'hui) sont visibles dans le sélecteur mais désactivés : leurs supports sont dans le dépôt, mais les leçons ne sont pas encore écrites.
-- Pas de service worker ni de manifeste : l'application n'est pas installable comme PWA.
-- Les polices viennent de Google Fonts ; le rendu reste correct hors ligne grâce aux fallbacks.
+- Le cours sans leçons (Machine Learning aujourd'hui) reste visible dans le sélecteur mais désactivé : son support est dans le dépôt, mais les leçons ne sont pas encore écrites.
+- Sur iPhone, l'application installée possède un stockage isolé de Safari : la progression se transfère avec un code `PLP1`.
+- Le service worker ne s'active qu'en `https` ou `localhost`. En `file://`, l'application fonctionne, mais sans installation ni cache hors ligne.
+- Les polices viennent de Google Fonts ; le rendu reste correct hors ligne grâce aux fallbacks, et les fichiers déjà visités sont mis en cache par le service worker.
 
 ## Contribuer
 
