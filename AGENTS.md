@@ -422,7 +422,7 @@ Le script vérifie :
 14. À 320 px, aucun débordement horizontal.
 15. La réinitialisation demande bien deux appuis.
 16. Le bouton rouge SKIP, à droite du bouton principal, affiche la bonne réponse, n'ajoute pas d'XP et envoie la question dans la révision.
-17. Le format « 100 % écrit » et « 100 % blocs » s'applique aux questions des leçons, module par module, avec le même nombre de questions que le module. Les QCM sont convertis. L'examen et la révision restent en format normal. Le réglage se change depuis l'accueil et les paramètres.
+17. Le format « 100 % écrit » et « 100 % blocs » s'applique aux questions des leçons, module par module, avec le même nombre de questions que le module. Les QCM sont convertis. L'examen et la révision restent en format normal. Le réglage se change depuis les paramètres.
 18. Le mode libre débloque toutes les leçons, survit au rechargement, et se désactive depuis les paramètres.
 19. Une leçon déjà validée affiche la pastille « Nouveau » après l'ajout d'une question de cours, puis la perd une fois refaite.
 20. Le sélecteur de cours s'ouvre en haut, le cours actif est entouré, les cours sans contenu sont marqués « Bientôt » et désactivés.

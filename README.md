@@ -15,7 +15,7 @@ Tout tient dans un seul fichier : `index.html`. Pas de build, pas de dépendance
 - **Trois parcours** : Cassandra et Documents dans le cours NoSQL, et POO · Java dans le cours Java. Chaque parcours débloque ses leçons une à une, avec 5 cœurs par leçon.
 - **Mode libre** : débloque toutes les leçons, même celles situées après une leçon non validée. Le réglage est conservé dans le navigateur.
 - **Examen blanc** : 20 questions tirées au hasard dans le cours sélectionné, note sur 20 et record personnel.
-- **Modes 100 % écrit / 100 % blocs** : un format qui s'applique aux questions des 38 modules, sans créer une session unique. Chaque module garde son nombre de questions ; les QCM deviennent des réponses à taper ou des mots à ordonner, les commandes changent de format. Réglable depuis l'accueil et les paramètres. L'examen blanc et la révision restent en format normal.
+- **Modes 100 % écrit / 100 % blocs** : un format qui s'applique aux questions des 38 modules, sans créer une session unique. Chaque module garde son nombre de questions ; les QCM deviennent des réponses à taper ou des mots à ordonner, les commandes changent de format. Réglable depuis les paramètres. L'examen blanc et la révision restent en format normal.
 - **Sauter une question** : le bouton rouge SKIP, à droite du bouton principal, affiche la correction, donne 0 point, envoie la question dans la révision et ne retire pas de cœur.
 - **Révision des erreurs** : les questions ratées du cours sélectionné reviennent dans une session dédiée.
 - **Scripts CQL et MQL** : une fois un parcours terminé, l'application génère le script complet correspondant, prêt à copier.
