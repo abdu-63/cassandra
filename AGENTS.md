@@ -169,7 +169,7 @@ Toute leçon ajoutée doit avoir une entrée `SP` au même index, même si elle 
 `TR` relie un parcours à son cours parent :
 
 ```js
-{k:"cassandra",n:"Cassandra · TP3",co:"nosql"}
+{k:"cassandra",n:"Cassandra · TP3",co:"nosql"},
 {k:"java",n:"POO · Java",co:"java"}
 ```
 
